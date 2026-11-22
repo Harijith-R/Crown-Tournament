@@ -78,22 +78,6 @@ export const TOURNAMENT_INFO = {
   heroIntro:
     'Where precision meets passion, and partnerships define champions. A celebration of competitive badminton, bringing together the members of MUTHOOT ALWIN’S BADMINTON ACADEMY in pursuit of championship glory.',
   committeeStatement: COMMITTEE_AUTHORITY_STATEMENT,
-  rulesSummary: [
-    { label: 'Format', value: "Men's doubles" },
-    { label: 'Group Stage Scoring', value: '21 points per game' },
-    { label: 'Knockouts & Finals', value: '30 points per game' },
-    { label: 'Group Format', value: 'Round-robin group stage' },
-    { label: 'Match Win', value: '2 table points' },
-    { label: 'Match Loss', value: '0 table points' },
-  ],
-  tieBreakers: [
-    {
-      rank: 1,
-      title: 'Total Points Scored',
-      description:
-        'When pairs finish level on table points within a group, rankings are separated exclusively by cumulative rally points scored across group-stage play.',
-    },
-  ],
   lotteryStages: [
     {
       stage: '01',

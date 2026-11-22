@@ -237,86 +237,185 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* D. MATCH RULES */}
+      {/* D. OFFICIAL RULES & REGULATIONS */}
       <section
         id="rules"
         className="scroll-mt-20 border-t border-white/10 py-24 sm:py-28"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <p className="text-xs font-medium tracking-[0.22em] text-[#D4AF37]">
-                03. OFFICIAL REGULATIONS
-              </p>
-              <h2 className="mt-3 font-display text-balance text-3xl font-bold tracking-[0.04em] text-white sm:text-4xl">
-                MATCH FORMAT &amp; SCORING RULES
-              </h2>
-              <p className="mt-4 text-base text-[#A1A1A1] leading-relaxed">
-                Group-stage fixtures are played as a single game to 21 points, escalating to 30-point games across all knockout stages and category finals.
-              </p>
+          <div className="max-w-3xl">
+            <p className="text-xs font-medium tracking-[0.22em] text-[#D4AF37]">
+              03. CROWN TOURNAMENT 2026
+            </p>
+            <h2 className="mt-3 font-display text-balance text-3xl font-bold tracking-[0.04em] text-white sm:text-4xl">
+              OFFICIAL RULES &amp; REGULATIONS
+            </h2>
+          </div>
 
-              <div className="mt-8 grid gap-4 sm:grid-cols-2">
-                {TOURNAMENT_INFO.rulesSummary.map((rule) => (
-                  <div
-                    key={rule.label}
-                    className="surface-panel rounded-sm px-5 py-4"
-                  >
-                    <p className="text-xs tracking-[0.15em] text-[#A1A1A1]">
-                      {rule.label}
-                    </p>
-                    <p className="mt-1.5 text-base font-semibold text-white">
-                      {rule.value}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
+          <div className="mt-12 grid gap-6 lg:grid-cols-2">
+            {/* 1. Tournament Overview */}
+            <article className="surface-panel rounded-sm p-6 sm:p-8">
+              <h3 className="font-display text-xl font-bold tracking-[0.05em] text-[#F5D77A]">
+                1. Tournament Overview
+              </h3>
+              <ul className="mt-5 list-disc space-y-2.5 pl-5 text-sm leading-relaxed text-[#D0D0D0] marker:text-[#D4AF37]">
+                <li>
+                  <strong className="font-semibold text-white">Event:</strong> Crown Tournament 2026
+                </li>
+                <li>
+                  <strong className="font-semibold text-white">Venue:</strong> Muthooth Alwin&apos;s Badminton Academy
+                </li>
+                <li>
+                  <strong className="font-semibold text-white">Format:</strong> Men&apos;s Doubles
+                </li>
+                <li>
+                  <strong className="font-semibold text-white">Categories:</strong> Blue, Orange and Yellow
+                </li>
+                <li>
+                  <strong className="font-semibold text-white">Total Pairs:</strong> 34
+                </li>
+                <li>
+                  <strong className="font-semibold text-white">Tournament Period:</strong> 28 November – 13 December 2026
+                </li>
+              </ul>
+            </article>
 
-            <div className="lg:col-span-6">
-              <div className="surface-panel-gold flex h-full flex-col justify-between rounded-sm p-7 sm:p-9">
+            {/* 2. Match Format & Scoring */}
+            <article className="surface-panel rounded-sm p-6 sm:p-8">
+              <h3 className="font-display text-xl font-bold tracking-[0.05em] text-[#F5D77A]">
+                2. Match Format &amp; Scoring
+              </h3>
+              <ul className="mt-5 list-disc space-y-2.5 pl-5 text-sm leading-relaxed text-[#D0D0D0] marker:text-[#D4AF37]">
+                <li>All matches will follow the rally-point scoring system.</li>
+                <li>
+                  <strong className="font-semibold text-white">Group stage:</strong> Single game to 21 points.
+                </li>
+                <li>
+                  <strong className="font-semibold text-white">Knockout stage:</strong> Single game to 30 points.
+                </li>
+                <li>Each group-stage win earns 2 points; a loss earns 0 points.</li>
+              </ul>
+            </article>
+
+            {/* 3. Group Standings & Qualification */}
+            <article className="surface-panel rounded-sm p-6 sm:p-8 lg:col-span-2">
+              <h3 className="font-display text-xl font-bold tracking-[0.05em] text-[#F5D77A]">
+                3. Group Standings &amp; Qualification
+              </h3>
+              <ul className="mt-5 list-disc space-y-2.5 pl-5 text-sm leading-relaxed text-[#D0D0D0] marker:text-[#D4AF37]">
+                <li>Pairs will be ranked based on total points earned in their group.</li>
+                <li>
+                  In case of a tie, <strong className="font-semibold text-white">total points scored</strong> will be the tie-breaker.
+                </li>
+                <li>Head-to-head results and point difference will not be used as tie-breakers.</li>
+              </ul>
+
+              <div className="mt-7 grid gap-6 border-t border-white/10 pt-6 md:grid-cols-3">
                 <div>
-                  <p className="text-xs font-semibold tracking-[0.2em] text-[#F5D77A]">
-                    GROUP STANDINGS TIE-BREAKER
-                  </p>
-                  <h3 className="mt-2 font-display text-2xl font-bold text-white">
-                    TOTAL POINTS SCORED
-                  </h3>
-                  <p className="mt-3 text-sm text-[#A1A1A1] leading-relaxed">
-                    When two or more pairs finish level on table points inside a group, qualification rankings are resolved strictly using the single official tie-breaker:
-                  </p>
-
-                  <ol className="mt-6 space-y-5">
-                    {TOURNAMENT_INFO.tieBreakers.map((tb) => (
-                      <li
-                        key={tb.rank}
-                        className="flex items-start gap-4"
-                      >
-                        <span className="font-mono-data flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-[#D4AF37]/50 bg-[#D4AF37]/10 text-sm font-bold text-[#F5D77A]">
-                          {tb.rank}
-                        </span>
-                        <div>
-                          <p className="text-base font-semibold text-white">
-                            {tb.title}
-                          </p>
-                          <p className="mt-1 text-sm text-[#A1A1A1] leading-relaxed">
-                            {tb.description}
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
+                  <h4 className="text-sm font-semibold tracking-[0.08em] text-blue-400">
+                    Blue Category
+                  </h4>
+                  <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-[#D0D0D0] marker:text-blue-400">
+                    <li>Top 2 pairs from each group qualify for the semifinals.</li>
+                    <li>Semifinal winners qualify for the final.</li>
+                  </ul>
                 </div>
 
-                <div className="mt-8 border-t border-[#D4AF37]/30 pt-6">
-                  <p className="text-xs font-semibold tracking-[0.2em] text-[#F5D77A]">
-                    COMMITTEE AUTHORITY
-                  </p>
-                  <p className="mt-2 text-base font-medium leading-relaxed text-white">
-                    {TOURNAMENT_INFO.committeeStatement}
-                  </p>
+                <div>
+                  <h4 className="text-sm font-semibold tracking-[0.08em] text-orange-400">
+                    Orange Category
+                  </h4>
+                  <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-[#D0D0D0] marker:text-orange-400">
+                    <li>Top 2 pairs from each group qualify for the quarter-finals.</li>
+                    <li>Quarter-final winners qualify for the semifinals.</li>
+                    <li>Semifinal winners qualify for the final.</li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 className="text-sm font-semibold tracking-[0.08em] text-yellow-300">
+                    Yellow Category
+                  </h4>
+                  <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-[#D0D0D0] marker:text-yellow-300">
+                    <li>Top 2 pairs from each group qualify for the semifinals.</li>
+                    <li>Semifinal winners qualify for the final.</li>
+                  </ul>
                 </div>
               </div>
-            </div>
+            </article>
+
+            {/* 4. Courts & Match Scheduling */}
+            <article className="surface-panel rounded-sm p-6 sm:p-8">
+              <h3 className="font-display text-xl font-bold tracking-[0.05em] text-[#F5D77A]">
+                4. Courts &amp; Match Scheduling
+              </h3>
+              <ul className="mt-5 list-disc space-y-2.5 pl-5 text-sm leading-relaxed text-[#D0D0D0] marker:text-[#D4AF37]">
+                <li>Courts 3, 4 and 5 will be used as official tournament courts.</li>
+                <li>Courts 1 and 2 may be used for warm-up, subject to availability.</li>
+                <li>
+                  <strong className="font-semibold text-white">Weekdays:</strong> Up to 4 matches per day.
+                </li>
+                <li>
+                  <strong className="font-semibold text-white">Weekends:</strong> Up to 8 matches per day.
+                </li>
+                <li>
+                  Fixtures will be published in advance. Players are expected to follow the schedule and report on time.
+                </li>
+              </ul>
+            </article>
+
+            {/* 5. Fixture Changes, Interchanges & Postponements */}
+            <article className="surface-panel rounded-sm p-6 sm:p-8">
+              <h3 className="font-display text-xl font-bold tracking-[0.05em] text-[#F5D77A]">
+                5. Fixture Changes, Interchanges &amp; Postponements
+              </h3>
+              <ul className="mt-5 list-disc space-y-2.5 pl-5 text-sm leading-relaxed text-[#D0D0D0] marker:text-[#D4AF37]">
+                <li>
+                  Fixture dates are subject to player availability. The committee may reschedule matches whenever required.
+                </li>
+                <li>Players unable to attend should inform the committee as early as possible.</li>
+                <li>
+                  Players may mutually agree to interchange fixtures with players scheduled on another date.
+                </li>
+                <li>
+                  Both parties must agree, and the committee must be informed in advance with the revised fixture details.
+                </li>
+                <li>The committee will update the schedule accordingly.</li>
+                <li>
+                  Postponed matches will be rescheduled based on court availability and the tournament schedule.
+                </li>
+              </ul>
+            </article>
+
+            {/* 6. Committee Authority */}
+            <article className="surface-panel-gold rounded-sm p-6 sm:p-8">
+              <h3 className="font-display text-xl font-bold tracking-[0.05em] text-[#F5D77A]">
+                6. Committee Authority
+              </h3>
+              <ul className="mt-5 list-disc space-y-2.5 pl-5 text-sm leading-relaxed text-[#E5E5E5] marker:text-[#F5D77A]">
+                <li>
+                  The organising committee reserves the right to make necessary changes to the schedule and fixtures.
+                </li>
+                <li className="font-medium text-white">
+                  In case of any issues or problems, the committee&apos;s decision will be final.
+                </li>
+              </ul>
+            </article>
+
+            {/* 7. General Conduct */}
+            <article className="surface-panel rounded-sm p-6 sm:p-8">
+              <h3 className="font-display text-xl font-bold tracking-[0.05em] text-[#F5D77A]">
+                7. General Conduct
+              </h3>
+              <ul className="mt-5 list-disc space-y-2.5 pl-5 text-sm leading-relaxed text-[#D0D0D0] marker:text-[#D4AF37]">
+                <li>
+                  All participants must maintain sportsmanship and respect fellow players, opponents and organisers.
+                </li>
+                <li>
+                  Players are expected to follow committee instructions and cooperate to ensure the smooth conduct of the tournament.
+                </li>
+              </ul>
+            </article>
           </div>
         </div>
       </section>
