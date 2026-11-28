@@ -361,6 +361,9 @@ export function HomePage() {
                 <li>
                   Fixtures will be published in advance. Players are expected to follow the schedule and report on time.
                 </li>
+                <li>
+                  <strong className="font-semibold text-white">Walkover Rule:</strong> Players must report to the court within 5 minutes of their name being called. Failing to do so will result in a walkover, and the opponents will be awarded the win.
+                </li>
               </ul>
             </article>
 

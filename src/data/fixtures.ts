@@ -30,37 +30,37 @@ const PAIR_LOOKUP = new Map(OFFICIAL_PAIRS.map((pair) => [pair.id, pair]));
 
 /**
  * Authoritative 56 group-stage fixtures (Blue: 12, Orange: 28, Yellow: 16).
- * Preserves exact dates, days, official match courts (Courts 3, 4, 5), groups, matchups,
- * chronological sequence, and Postponed statuses from the confirmed schedule.
+ * Chronologically ordered by updated match date while preserving exact CSV dates, days,
+ * official match courts (Courts 3, 4, 5), groups, matchups, scores, winners, statuses, and remarks.
  */
 const RAW_OFFICIAL_FIXTURES: RawFixtureSpec[] = [
-  // 28-Nov-2026 (Saturday) — 8 matches
-  { date: '28-Nov-2026', isoDate: '2026-11-28', day: 'Saturday', court: 'Court 5', categoryId: 'yellow', groupId: 'B', pair1Id: 'Y04', pair2Id: 'Y06', status: 'To Be Played' },
-  { date: '28-Nov-2026', isoDate: '2026-11-28', day: 'Saturday', court: 'Court 5', categoryId: 'orange', groupId: 'A', pair1Id: 'O09', pair2Id: 'O17', status: 'To Be Played' },
-  { date: '28-Nov-2026', isoDate: '2026-11-28', day: 'Saturday', court: 'Court 4', categoryId: 'blue', groupId: 'A', pair1Id: 'B01', pair2Id: 'B05', status: 'To Be Played' },
-  { date: '28-Nov-2026', isoDate: '2026-11-28', day: 'Saturday', court: 'Court 4', categoryId: 'orange', groupId: 'D', pair1Id: 'O08', pair2Id: 'O12', status: 'To Be Played' },
-  { date: '28-Nov-2026', isoDate: '2026-11-28', day: 'Saturday', court: 'Court 5', categoryId: 'orange', groupId: 'C', pair1Id: 'O03', pair2Id: 'O07', status: 'To Be Played' },
-  { date: '28-Nov-2026', isoDate: '2026-11-28', day: 'Saturday', court: 'Court 4', categoryId: 'orange', groupId: 'C', pair1Id: 'O03', pair2Id: 'O15', status: 'To Be Played' },
-  { date: '28-Nov-2026', isoDate: '2026-11-28', day: 'Saturday', court: 'Court 3', categoryId: 'blue', groupId: 'A', pair1Id: 'B03', pair2Id: 'B05', status: 'To Be Played' },
-  { date: '28-Nov-2026', isoDate: '2026-11-28', day: 'Saturday', court: 'Court 3', categoryId: 'blue', groupId: 'B', pair1Id: 'B02', pair2Id: 'B08', status: 'To Be Played' },
+  // 28-Nov-2026 (Saturday) — 8 matches (4 Played, 3 Postponed, 1 To Be Played)
+  { date: '28-Nov-2026', isoDate: '2026-11-28', day: 'Saturday', court: 'Court 5', categoryId: 'yellow', groupId: 'B', pair1Id: 'Y04', pair2Id: 'Y06', status: 'Played', score: '21 – 18', winner: 'Vicky / Abishek' },
+  { date: '28-Nov-2026', isoDate: '2026-11-28', day: 'Saturday', court: 'Court 5', categoryId: 'orange', groupId: 'A', pair1Id: 'O09', pair2Id: 'O17', status: 'Played', score: '13 – 21', winner: 'Alex / Sinoy' },
+  { date: '28-Nov-2026', isoDate: '2026-11-28', day: 'Saturday', court: 'Court 4', categoryId: 'blue', groupId: 'A', pair1Id: 'B01', pair2Id: 'B05', status: 'Postponed' },
+  { date: '28-Nov-2026', isoDate: '2026-11-28', day: 'Saturday', court: 'Court 4', categoryId: 'orange', groupId: 'D', pair1Id: 'O08', pair2Id: 'O12', status: 'Played', score: '21 – 15', winner: 'Rajesh / Santosh' },
+  { date: '28-Nov-2026', isoDate: '2026-11-28', day: 'Saturday', court: 'Court 5', categoryId: 'orange', groupId: 'C', pair1Id: 'O07', pair2Id: 'O15', status: 'Played', score: '21 – 23', winner: 'Antony David / Lakshmi Suchith' },
+  { date: '28-Nov-2026', isoDate: '2026-11-28', day: 'Saturday', court: 'Court 4', categoryId: 'orange', groupId: 'C', pair1Id: 'O03', pair2Id: 'O15', status: 'Postponed' },
+  { date: '28-Nov-2026', isoDate: '2026-11-28', day: 'Saturday', court: 'Court 3', categoryId: 'blue', groupId: 'B', pair1Id: 'B02', pair2Id: 'B08', status: 'Postponed' },
+  { date: '28-Nov-2026', isoDate: '2026-11-28', day: 'Saturday', court: 'Court 3', categoryId: 'blue', groupId: 'A', pair1Id: 'B05', pair2Id: 'B07', status: 'To Be Played' },
 
-  // 29-Nov-2026 (Sunday) — 8 matches
+  // 29-Nov-2026 (Sunday) — 7 matches
   { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 4', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y07', pair2Id: 'Y09', status: 'To Be Played' },
   { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 3', categoryId: 'orange', groupId: 'A', pair1Id: 'O01', pair2Id: 'O13', status: 'To Be Played' },
-  { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 4', categoryId: 'orange', groupId: 'B', pair1Id: 'O10', pair2Id: 'O14', status: 'To Be Played' },
   { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 5', categoryId: 'orange', groupId: 'A', pair1Id: 'O01', pair2Id: 'O05', status: 'To Be Played' },
-  { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 3', categoryId: 'orange', groupId: 'C', pair1Id: 'O07', pair2Id: 'O15', status: 'To Be Played' },
+  { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 3', categoryId: 'orange', groupId: 'C', pair1Id: 'O03', pair2Id: 'O07', status: 'To Be Played' },
   { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 5', categoryId: 'blue', groupId: 'B', pair1Id: 'B04', pair2Id: 'B06', status: 'To Be Played' },
   { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 4', categoryId: 'orange', groupId: 'A', pair1Id: 'O05', pair2Id: 'O17', status: 'To Be Played' },
   { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 5', categoryId: 'orange', groupId: 'A', pair1Id: 'O09', pair2Id: 'O13', status: 'To Be Played' },
 
-  // 30-Nov-2026 (Monday) — 4 matches
+  // 30-Nov-2026 (Monday) — 4 matches (3 To Be Played, 1 Postponed)
+  { date: '30-Nov-2026', isoDate: '2026-11-30', day: 'Monday', court: 'Court 4', categoryId: 'orange', groupId: 'B', pair1Id: 'O10', pair2Id: 'O14', status: 'Postponed', remarks: '30th Nov' },
   { date: '30-Nov-2026', isoDate: '2026-11-30', day: 'Monday', court: 'Court 5', categoryId: 'orange', groupId: 'D', pair1Id: 'O12', pair2Id: 'O16', status: 'To Be Played' },
-  { date: '30-Nov-2026', isoDate: '2026-11-30', day: 'Monday', court: 'Court 5', categoryId: 'orange', groupId: 'B', pair1Id: 'O02', pair2Id: 'O14', status: 'Postponed' },
   { date: '30-Nov-2026', isoDate: '2026-11-30', day: 'Monday', court: 'Court 4', categoryId: 'orange', groupId: 'A', pair1Id: 'O01', pair2Id: 'O09', status: 'To Be Played' },
   { date: '30-Nov-2026', isoDate: '2026-11-30', day: 'Monday', court: 'Court 3', categoryId: 'orange', groupId: 'A', pair1Id: 'O05', pair2Id: 'O09', status: 'To Be Played' },
 
-  // 01-Dec-2026 (Tuesday) — 4 matches
+  // 01-Dec-2026 (Tuesday) — 5 matches (4 To Be Played, 1 Postponed)
+  { date: '01-Dec-2026', isoDate: '2026-12-01', day: 'Tuesday', court: 'Court 5', categoryId: 'orange', groupId: 'B', pair1Id: 'O02', pair2Id: 'O14', status: 'Postponed', remarks: 'Dec 1st' },
   { date: '01-Dec-2026', isoDate: '2026-12-01', day: 'Tuesday', court: 'Court 3', categoryId: 'orange', groupId: 'D', pair1Id: 'O04', pair2Id: 'O12', status: 'To Be Played' },
   { date: '01-Dec-2026', isoDate: '2026-12-01', day: 'Tuesday', court: 'Court 5', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y03', pair2Id: 'Y09', status: 'To Be Played' },
   { date: '01-Dec-2026', isoDate: '2026-12-01', day: 'Tuesday', court: 'Court 4', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y03', pair2Id: 'Y07', status: 'To Be Played' },
@@ -88,19 +88,19 @@ const RAW_OFFICIAL_FIXTURES: RawFixtureSpec[] = [
   { date: '05-Dec-2026', isoDate: '2026-12-05', day: 'Saturday', court: 'Court 4', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y01', pair2Id: 'Y09', status: 'To Be Played' },
   { date: '05-Dec-2026', isoDate: '2026-12-05', day: 'Saturday', court: 'Court 5', categoryId: 'yellow', groupId: 'B', pair1Id: 'Y02', pair2Id: 'Y06', status: 'To Be Played' },
 
-  // 06-Dec-2026 (Sunday) — 8 matches
+  // 06-Dec-2026 (Sunday) — 8 matches (7 To Be Played, 1 Postponed)
   { date: '06-Dec-2026', isoDate: '2026-12-06', day: 'Sunday', court: 'Court 3', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y01', pair2Id: 'Y05', status: 'To Be Played' },
   { date: '06-Dec-2026', isoDate: '2026-12-06', day: 'Sunday', court: 'Court 5', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y03', pair2Id: 'Y05', status: 'To Be Played' },
   { date: '06-Dec-2026', isoDate: '2026-12-06', day: 'Sunday', court: 'Court 5', categoryId: 'yellow', groupId: 'B', pair1Id: 'Y02', pair2Id: 'Y08', status: 'To Be Played' },
-  { date: '06-Dec-2026', isoDate: '2026-12-06', day: 'Sunday', court: 'Court 3', categoryId: 'orange', groupId: 'B', pair1Id: 'O02', pair2Id: 'O10', status: 'Postponed' },
+  { date: '06-Dec-2026', isoDate: '2026-12-06', day: 'Sunday', court: 'Court 3', categoryId: 'orange', groupId: 'B', pair1Id: 'O02', pair2Id: 'O10', status: 'Postponed', remarks: '07.12.2026' },
   { date: '06-Dec-2026', isoDate: '2026-12-06', day: 'Sunday', court: 'Court 5', categoryId: 'blue', groupId: 'B', pair1Id: 'B06', pair2Id: 'B08', status: 'To Be Played' },
   { date: '06-Dec-2026', isoDate: '2026-12-06', day: 'Sunday', court: 'Court 4', categoryId: 'yellow', groupId: 'B', pair1Id: 'Y04', pair2Id: 'Y08', status: 'To Be Played' },
   { date: '06-Dec-2026', isoDate: '2026-12-06', day: 'Sunday', court: 'Court 4', categoryId: 'blue', groupId: 'A', pair1Id: 'B01', pair2Id: 'B03', status: 'To Be Played' },
   { date: '06-Dec-2026', isoDate: '2026-12-06', day: 'Sunday', court: 'Court 4', categoryId: 'blue', groupId: 'A', pair1Id: 'B03', pair2Id: 'B07', status: 'To Be Played' },
 
-  // 07-Dec-2026 (Monday) — 4 matches
+  // 07-Dec-2026 (Monday) — 4 matches (3 To Be Played, 1 Postponed)
+  { date: '07-Dec-2026', isoDate: '2026-12-07', day: 'Monday', court: 'Court 3', categoryId: 'blue', groupId: 'A', pair1Id: 'B03', pair2Id: 'B05', status: 'Postponed' },
   { date: '07-Dec-2026', isoDate: '2026-12-07', day: 'Monday', court: 'Court 5', categoryId: 'orange', groupId: 'A', pair1Id: 'O13', pair2Id: 'O17', status: 'To Be Played' },
-  { date: '07-Dec-2026', isoDate: '2026-12-07', day: 'Monday', court: 'Court 3', categoryId: 'blue', groupId: 'A', pair1Id: 'B05', pair2Id: 'B07', status: 'To Be Played' },
   { date: '07-Dec-2026', isoDate: '2026-12-07', day: 'Monday', court: 'Court 5', categoryId: 'orange', groupId: 'D', pair1Id: 'O08', pair2Id: 'O16', status: 'To Be Played' },
   { date: '07-Dec-2026', isoDate: '2026-12-07', day: 'Monday', court: 'Court 4', categoryId: 'yellow', groupId: 'B', pair1Id: 'Y02', pair2Id: 'Y04', status: 'To Be Played' },
 

@@ -43,7 +43,7 @@ export const CONFIRMED_PAIR_SPECS: ConfirmedPairSpec[] = [
   { pairId: 'Y01', categoryId: 'yellow', groupId: 'A', seedPosition: 1, player1Name: 'Midhun', player2Name: 'Upendra' },
   { pairId: 'Y03', categoryId: 'yellow', groupId: 'A', seedPosition: 2, player1Name: 'Manoj', player2Name: 'Pradeep' },
   { pairId: 'Y05', categoryId: 'yellow', groupId: 'A', seedPosition: 3, player1Name: 'Jayan', player2Name: 'Sam Jerry' },
-  { pairId: 'Y07', categoryId: 'yellow', groupId: 'A', seedPosition: 4, player1Name: 'Jenson', player2Name: 'Rajan' },
+  { pairId: 'Y07', categoryId: 'yellow', groupId: 'A', seedPosition: 4, player1Name: 'Jenson', player2Name: 'Jolly' },
   { pairId: 'Y09', categoryId: 'yellow', groupId: 'A', seedPosition: 5, player1Name: 'Goutham', player2Name: 'Ullas' },
   { pairId: 'Y02', categoryId: 'yellow', groupId: 'B', seedPosition: 1, player1Name: 'Bibu', player2Name: 'Vismaya' },
   { pairId: 'Y04', categoryId: 'yellow', groupId: 'B', seedPosition: 2, player1Name: 'Vicky', player2Name: 'Abishek' },
