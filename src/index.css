@@ -83,6 +83,149 @@
   background: #D4AF37;
 }
 
+@layer components {
+  /* Responsive Fixtures & Results Layout */
+  .fixtures-table-wrap {
+    display: block;
+  }
+
+  .fixtures-card-stack {
+    display: none;
+  }
+
+  .fixture-card {
+    width: 100%;
+    min-width: 0;
+    border-radius: 0.125rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(21, 21, 21, 0.95);
+    padding: 1rem;
+  }
+
+  .fixture-card--postponed {
+    border-color: rgba(251, 191, 36, 0.55);
+    background: rgba(69, 26, 3, 0.28);
+  }
+
+  .fixture-card--highlighted {
+    border-color: rgba(212, 175, 55, 0.85);
+    box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.45);
+    background: rgba(212, 175, 55, 0.08);
+  }
+
+  .fixture-card__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .fixture-card__meta {
+    margin-top: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.5rem;
+    row-gap: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .fixture-card__matchup {
+    margin-top: 0.875rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 0.875rem;
+  }
+
+  .fixture-card__team-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .fixture-card__team-name {
+    min-width: 0;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .fixture-card__footer {
+    margin-top: 0.875rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.625rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .standings-table-wrap {
+    display: block;
+  }
+
+  .standings-card-stack {
+    display: none;
+  }
+
+  /* Tablet & Mobile (< 1024px): Hide desktop fixture table & column headers, stack fixture cards vertically */
+  @media (max-width: 1023px) {
+    .fixtures-table-wrap,
+    .fixtures-table thead {
+      display: none;
+    }
+
+    .fixtures-card-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.875rem;
+    }
+  }
+
+  /* Mobile (< 768px): Hide standings table & column headers, stack standings cards vertically */
+  @media (max-width: 767px) {
+    .standings-table-wrap,
+    .standings-table thead {
+      display: none;
+    }
+
+    .standings-card-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+  }
+
+  /* Small Mobile Screens (<= 480px): Maximize match legibility and prevent crowding */
+  @media (max-width: 480px) {
+    .fixture-card {
+      padding: 0.9375rem;
+    }
+
+    .fixture-card__header {
+      flex-wrap: wrap;
+      row-gap: 0.375rem;
+    }
+
+    .fixture-card__team-name {
+      font-size: 0.9375rem;
+      line-height: 1.45;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .fixtures-overview-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
