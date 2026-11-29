@@ -44,14 +44,14 @@ const RAW_OFFICIAL_FIXTURES: RawFixtureSpec[] = [
   { date: '28-Nov-2026', isoDate: '2026-11-28', day: 'Saturday', court: 'Court 3', categoryId: 'blue', groupId: 'B', pair1Id: 'B02', pair2Id: 'B08', status: 'Postponed' },
   { date: '28-Nov-2026', isoDate: '2026-11-28', day: 'Saturday', court: 'Court 3', categoryId: 'blue', groupId: 'A', pair1Id: 'B05', pair2Id: 'B07', status: 'To Be Played' },
 
-  // 29-Nov-2026 (Sunday) — 7 matches
-  { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 4', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y07', pair2Id: 'Y09', status: 'To Be Played' },
-  { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 3', categoryId: 'orange', groupId: 'A', pair1Id: 'O01', pair2Id: 'O13', status: 'To Be Played' },
-  { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 5', categoryId: 'orange', groupId: 'A', pair1Id: 'O01', pair2Id: 'O05', status: 'To Be Played' },
-  { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 3', categoryId: 'orange', groupId: 'C', pair1Id: 'O03', pair2Id: 'O07', status: 'To Be Played' },
-  { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 5', categoryId: 'blue', groupId: 'B', pair1Id: 'B04', pair2Id: 'B06', status: 'To Be Played' },
-  { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 4', categoryId: 'orange', groupId: 'A', pair1Id: 'O05', pair2Id: 'O17', status: 'To Be Played' },
-  { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 5', categoryId: 'orange', groupId: 'A', pair1Id: 'O09', pair2Id: 'O13', status: 'To Be Played' },
+  // 29-Nov-2026 (Sunday) — 7 matches (7 Played)
+  { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 4', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y07', pair2Id: 'Y09', status: 'Played', score: '21 – 8', winner: 'Jenson / Jolly' },
+  { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 3', categoryId: 'orange', groupId: 'A', pair1Id: 'O01', pair2Id: 'O13', status: 'Played', score: '19 – 21', winner: 'Younus / Ajith TS' },
+  { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 5', categoryId: 'orange', groupId: 'A', pair1Id: 'O01', pair2Id: 'O05', status: 'Played', score: '14 – 21', winner: 'Anand John / Mahipal' },
+  { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 3', categoryId: 'orange', groupId: 'C', pair1Id: 'O03', pair2Id: 'O07', status: 'Played', score: '13 – 21', winner: 'Ajas / Akash' },
+  { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 5', categoryId: 'blue', groupId: 'B', pair1Id: 'B04', pair2Id: 'B06', status: 'Played', score: '14 – 21', winner: 'Pramod / Vishnu' },
+  { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 4', categoryId: 'orange', groupId: 'A', pair1Id: 'O05', pair2Id: 'O17', status: 'Played', score: '21 – 17', winner: 'Anand John / Mahipal' },
+  { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 5', categoryId: 'orange', groupId: 'A', pair1Id: 'O09', pair2Id: 'O13', status: 'Played', score: '12 – 21', winner: 'Younus / Ajith TS' },
 
   // 30-Nov-2026 (Monday) — 4 matches (3 To Be Played, 1 Postponed)
   { date: '30-Nov-2026', isoDate: '2026-11-30', day: 'Monday', court: 'Court 4', categoryId: 'orange', groupId: 'B', pair1Id: 'O10', pair2Id: 'O14', status: 'Postponed', remarks: '30th Nov' },

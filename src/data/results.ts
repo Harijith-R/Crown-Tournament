@@ -33,4 +33,53 @@ export const OFFICIAL_RESULTS: MatchResult[] = [
     pair2Score: 23,
     winnerPairId: 'O15',
   },
+  // 29-Nov-2026 (Sunday) — Yellow Group A: Jenson / Jolly def. Goutham / Ullas (21–8)
+  {
+    fixtureId: 'fix-09',
+    pair1Score: 21,
+    pair2Score: 8,
+    winnerPairId: 'Y07',
+  },
+  // 29-Nov-2026 (Sunday) — Orange Group A: Younus / Ajith TS def. Sajith / Vishnu Ullas (21–19)
+  {
+    fixtureId: 'fix-10',
+    pair1Score: 19,
+    pair2Score: 21,
+    winnerPairId: 'O13',
+  },
+  // 29-Nov-2026 (Sunday) — Orange Group A: Anand John / Mahipal def. Sajith / Vishnu Ullas (21–14)
+  {
+    fixtureId: 'fix-11',
+    pair1Score: 14,
+    pair2Score: 21,
+    winnerPairId: 'O05',
+  },
+  // 29-Nov-2026 (Sunday) — Orange Group C: Ajas / Akash def. Ajith Mathew / Balu (21–13)
+  {
+    fixtureId: 'fix-12',
+    pair1Score: 13,
+    pair2Score: 21,
+    winnerPairId: 'O07',
+  },
+  // 29-Nov-2026 (Sunday) — Blue Group B: Pramod / Vishnu def. Jinil / Harijith (21–14)
+  {
+    fixtureId: 'fix-13',
+    pair1Score: 14,
+    pair2Score: 21,
+    winnerPairId: 'B06',
+  },
+  // 29-Nov-2026 (Sunday) — Orange Group A: Anand John / Mahipal def. Alex / Sinoy (21–17)
+  {
+    fixtureId: 'fix-14',
+    pair1Score: 21,
+    pair2Score: 17,
+    winnerPairId: 'O05',
+  },
+  // 29-Nov-2026 (Sunday) — Orange Group A: Younus / Ajith TS def. Prasanth / Manoj (21–12)
+  {
+    fixtureId: 'fix-15',
+    pair1Score: 12,
+    pair2Score: 21,
+    winnerPairId: 'O13',
+  },
 ];

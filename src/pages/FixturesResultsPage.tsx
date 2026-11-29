@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
   AlertTriangle,
@@ -138,7 +138,11 @@ export function FixturesResultsPage() {
   const [standingsGroup, setStandingsGroup] = useState<GroupId>('A');
   const [activeView, setActiveView] = useState<DashboardSection>('fixtures');
   const [copiedFixtureId, setCopiedFixtureId] = useState<string | null>(null);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<{
+    title: string;
+    detail: string;
+    copied: boolean;
+  } | null>(null);
   const copyTimerRef = useRef<number | null>(null);
 
   const matchParam = searchParams.get('match');
@@ -193,18 +197,29 @@ export function FixturesResultsPage() {
   const handleShareFixture = async (fixtureId: string, matchLabel: string) => {
     const deepLink = buildFixtureDeepLink(fixtureId);
     const copied = await copyTextToClipboard(deepLink);
-    if (!copied) return;
 
-    setCopiedFixtureId(fixtureId);
-    setToastMessage(`Match link copied: ${matchLabel}`);
+    if (copied) {
+      setCopiedFixtureId(fixtureId);
+      setToast({
+        title: 'Link copied to clipboard',
+        detail: matchLabel,
+        copied: true,
+      });
+    } else {
+      setToast({
+        title: 'Copy this match link',
+        detail: deepLink,
+        copied: false,
+      });
+    }
 
     if (copyTimerRef.current !== null) {
       window.clearTimeout(copyTimerRef.current);
     }
     copyTimerRef.current = window.setTimeout(() => {
       setCopiedFixtureId(null);
-      setToastMessage(null);
-    }, 2400);
+      setToast(null);
+    }, copied ? 2600 : 5000);
   };
 
   const clearHighlightedMatch = () => {
@@ -1028,7 +1043,7 @@ export function FixturesResultsPage() {
                           type="button"
                           onClick={() => handleShareFixture(fixture.id, matchLabel)}
                           aria-label={`Share match link for ${matchLabel}`}
-                          className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                          className={`inline-flex min-h-[44px] sm:min-h-[38px] shrink-0 items-center gap-1.5 rounded-sm border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                             isCopied
                               ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-300'
                               : 'border-white/15 bg-white/[0.04] text-[#D0D0D0] hover:border-[#D4AF37]/60 hover:text-[#F5D77A]'
@@ -1573,7 +1588,7 @@ export function FixturesResultsPage() {
                           type="button"
                           onClick={() => handleShareFixture(fixture.id, matchLabel)}
                           aria-label={`Share match link for ${matchLabel}`}
-                          className={`inline-flex min-h-[38px] sm:min-h-[32px] shrink-0 items-center gap-1.5 rounded-sm border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                          className={`inline-flex min-h-[44px] sm:min-h-[34px] shrink-0 items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                             isCopied
                               ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-300'
                               : 'border-white/15 bg-white/[0.04] text-[#D0D0D0] hover:border-[#D4AF37]/60 hover:text-[#F5D77A]'
@@ -1596,17 +1611,42 @@ export function FixturesResultsPage() {
         )}
       </div>
 
-      {/* Accessible Clipboard Copy Confirmation Toast */}
-      {toastMessage && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-4 left-4 right-4 z-50 mx-auto flex max-w-md items-center gap-2.5 rounded-sm border border-[#D4AF37]/60 bg-[#141414]/95 px-4 py-3 text-xs text-white shadow-xl backdrop-blur-md sm:left-auto sm:right-6"
-        >
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
-          <span className="truncate">{toastMessage}</span>
-        </div>
-      )}
+      {/* Accessible Animated Clipboard Copy Confirmation Toast */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            key={`${toast.title}-${toast.detail}`}
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed bottom-4 left-4 right-4 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-sm border border-[#D4AF37]/60 bg-[#141414]/95 px-4 py-3 text-xs text-white shadow-xl backdrop-blur-md sm:left-auto sm:right-6"
+          >
+            <div className="flex min-w-0 items-start gap-2.5">
+              <CheckCircle2
+                className={`mt-0.5 h-4 w-4 shrink-0 ${
+                  toast.copied ? 'text-emerald-300' : 'text-[#F5D77A]'
+                }`}
+                aria-hidden="true"
+              />
+              <div className="min-w-0">
+                <p className="font-semibold text-white">{toast.title}</p>
+                <p className="mt-0.5 truncate text-[#D0D0D0]">{toast.detail}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setToast(null)}
+              aria-label="Dismiss notification"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-[#A1A1A1] hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

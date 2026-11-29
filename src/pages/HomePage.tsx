@@ -681,7 +681,60 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* I. FINAL SECTION — THE CROWN AWAITS */}
+      {/* I. ORGANISING COMMITTEE & MENTOR */}
+      <section
+        id="organising-committee"
+        className="border-t border-white/10 py-24 sm:py-28"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-medium tracking-[0.22em] text-[#D4AF37]">
+              08. OUR TEAM
+            </p>
+            <h2 className="mt-3 font-display text-balance text-3xl font-bold tracking-[0.04em] text-white sm:text-4xl">
+              ORGANISING COMMITTEE
+            </h2>
+          </div>
+
+          <div className="mt-10 grid gap-5 sm:grid-cols-3">
+            {[
+              { name: 'Harijith', role: 'Organising Committee' },
+              { name: 'Siyad', role: 'Organising Committee' },
+              { name: 'Ajas', role: 'Organising Committee' },
+            ].map((member) => (
+              <div
+                key={member.name}
+                className="surface-panel rounded-sm p-7"
+              >
+                <div className="h-px w-8 bg-[#D4AF37]/70" aria-hidden="true" />
+                <h3 className="mt-5 font-display text-2xl font-bold tracking-[0.04em] text-white">
+                  {member.name}
+                </h3>
+                <p className="mt-2 text-sm text-[#A1A1A1]">
+                  {member.role}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-10 border-t border-white/10 pt-10">
+            <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#D4AF37]">
+              Tournament Mentor
+            </p>
+            <div className="surface-panel-gold mt-4 rounded-sm p-7 sm:max-w-md sm:p-8">
+              <div className="h-px w-10 bg-[#D4AF37]" aria-hidden="true" />
+              <h3 className="mt-5 font-display text-2xl font-bold tracking-[0.04em] text-white sm:text-3xl">
+                Binu
+              </h3>
+              <p className="mt-2 text-sm font-medium text-[#F5D77A]">
+                Tournament Mentor
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* J. FINAL SECTION — THE CROWN AWAITS */}
       <section className="relative flex min-h-[82vh] items-center justify-center border-t border-white/10 py-28 text-center">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <div className="rounded-sm bg-[#090909]/60 px-6 py-10 sm:px-10">
