@@ -82,4 +82,18 @@ export const OFFICIAL_RESULTS: MatchResult[] = [
     pair2Score: 21,
     winnerPairId: 'O13',
   },
+  // 30-Nov-2026 (Monday) — Orange Group B: Vinu / Dinoop def. Mansoor / Jithesh (21–11)
+  {
+    fixtureId: 'fix-16',
+    pair1Score: 21,
+    pair2Score: 11,
+    winnerPairId: 'O10',
+  },
+  // 30-Nov-2026 (Monday) — Orange Group A: Sajith / Vishnu Ullas def. Prasanth / Manoj (23–21)
+  {
+    fixtureId: 'fix-18',
+    pair1Score: 23,
+    pair2Score: 21,
+    winnerPairId: 'O01',
+  },
 ];

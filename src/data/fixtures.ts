@@ -53,10 +53,10 @@ const RAW_OFFICIAL_FIXTURES: RawFixtureSpec[] = [
   { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 4', categoryId: 'orange', groupId: 'A', pair1Id: 'O05', pair2Id: 'O17', status: 'Played', score: '21 – 17', winner: 'Anand John / Mahipal' },
   { date: '29-Nov-2026', isoDate: '2026-11-29', day: 'Sunday', court: 'Court 5', categoryId: 'orange', groupId: 'A', pair1Id: 'O09', pair2Id: 'O13', status: 'Played', score: '12 – 21', winner: 'Younus / Ajith TS' },
 
-  // 30-Nov-2026 (Monday) — 4 matches (3 To Be Played, 1 Postponed)
-  { date: '30-Nov-2026', isoDate: '2026-11-30', day: 'Monday', court: 'Court 4', categoryId: 'orange', groupId: 'B', pair1Id: 'O10', pair2Id: 'O14', status: 'Postponed', remarks: '30th Nov' },
+  // 30-Nov-2026 (Monday) — 4 matches (2 Played, 2 To Be Played)
+  { date: '30-Nov-2026', isoDate: '2026-11-30', day: 'Monday', court: 'Court 4', categoryId: 'orange', groupId: 'B', pair1Id: 'O10', pair2Id: 'O14', status: 'Played', score: '21 – 11', winner: 'Vinu / Dinoop' },
   { date: '30-Nov-2026', isoDate: '2026-11-30', day: 'Monday', court: 'Court 5', categoryId: 'orange', groupId: 'D', pair1Id: 'O12', pair2Id: 'O16', status: 'To Be Played' },
-  { date: '30-Nov-2026', isoDate: '2026-11-30', day: 'Monday', court: 'Court 4', categoryId: 'orange', groupId: 'A', pair1Id: 'O01', pair2Id: 'O09', status: 'To Be Played' },
+  { date: '30-Nov-2026', isoDate: '2026-11-30', day: 'Monday', court: 'Court 4', categoryId: 'orange', groupId: 'A', pair1Id: 'O01', pair2Id: 'O09', status: 'Played', score: '23 – 21', winner: 'Sajith / Vishnu Ullas' },
   { date: '30-Nov-2026', isoDate: '2026-11-30', day: 'Monday', court: 'Court 3', categoryId: 'orange', groupId: 'A', pair1Id: 'O05', pair2Id: 'O09', status: 'To Be Played' },
 
   // 01-Dec-2026 (Tuesday) — 5 matches (4 To Be Played, 1 Postponed)
