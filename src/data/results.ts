@@ -96,4 +96,32 @@ export const OFFICIAL_RESULTS: MatchResult[] = [
     pair2Score: 21,
     winnerPairId: 'O01',
   },
+  // 01-Dec-2026 (Tuesday) — Orange Group B: Mansoor / Jithesh def. Nandakumar / Jinosh (21–18)
+  {
+    fixtureId: 'fix-20',
+    pair1Score: 18,
+    pair2Score: 21,
+    winnerPairId: 'O14',
+  },
+  // 01-Dec-2026 (Tuesday) — Orange Group D: Arun Kumar / Unni def. Jibin / Shafeek (21–18)
+  {
+    fixtureId: 'fix-21',
+    pair1Score: 21,
+    pair2Score: 18,
+    winnerPairId: 'O04',
+  },
+  // 01-Dec-2026 (Tuesday) — Yellow Group A: Jenson / Jolly def. Manoj / Pradeep (21–14)
+  {
+    fixtureId: 'fix-23',
+    pair1Score: 14,
+    pair2Score: 21,
+    winnerPairId: 'Y07',
+  },
+  // 01-Dec-2026 (Tuesday) — Blue Group B: Jinil / Harijith def. Siyad / Ajay (21–11)
+  {
+    fixtureId: 'fix-24',
+    pair1Score: 21,
+    pair2Score: 11,
+    winnerPairId: 'B04',
+  },
 ];

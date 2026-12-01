@@ -59,12 +59,12 @@ const RAW_OFFICIAL_FIXTURES: RawFixtureSpec[] = [
   { date: '30-Nov-2026', isoDate: '2026-11-30', day: 'Monday', court: 'Court 4', categoryId: 'orange', groupId: 'A', pair1Id: 'O01', pair2Id: 'O09', status: 'Played', score: '23 – 21', winner: 'Sajith / Vishnu Ullas' },
   { date: '30-Nov-2026', isoDate: '2026-11-30', day: 'Monday', court: 'Court 3', categoryId: 'orange', groupId: 'A', pair1Id: 'O05', pair2Id: 'O09', status: 'To Be Played' },
 
-  // 01-Dec-2026 (Tuesday) — 5 matches (4 To Be Played, 1 Postponed)
-  { date: '01-Dec-2026', isoDate: '2026-12-01', day: 'Tuesday', court: 'Court 5', categoryId: 'orange', groupId: 'B', pair1Id: 'O02', pair2Id: 'O14', status: 'Postponed', remarks: 'Dec 1st' },
-  { date: '01-Dec-2026', isoDate: '2026-12-01', day: 'Tuesday', court: 'Court 3', categoryId: 'orange', groupId: 'D', pair1Id: 'O04', pair2Id: 'O12', status: 'To Be Played' },
-  { date: '01-Dec-2026', isoDate: '2026-12-01', day: 'Tuesday', court: 'Court 5', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y03', pair2Id: 'Y09', status: 'To Be Played' },
-  { date: '01-Dec-2026', isoDate: '2026-12-01', day: 'Tuesday', court: 'Court 4', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y03', pair2Id: 'Y07', status: 'To Be Played' },
-  { date: '01-Dec-2026', isoDate: '2026-12-01', day: 'Tuesday', court: 'Court 5', categoryId: 'blue', groupId: 'B', pair1Id: 'B02', pair2Id: 'B04', status: 'To Be Played' },
+  // 01-Dec-2026 (Tuesday) — 5 matches (4 Played, 1 Postponed)
+  { date: '01-Dec-2026', isoDate: '2026-12-01', day: 'Tuesday', court: 'Court 5', categoryId: 'orange', groupId: 'B', pair1Id: 'O02', pair2Id: 'O14', status: 'Played', score: '18 – 21', winner: 'Mansoor / Jithesh' },
+  { date: '01-Dec-2026', isoDate: '2026-12-01', day: 'Tuesday', court: 'Court 3', categoryId: 'orange', groupId: 'D', pair1Id: 'O04', pair2Id: 'O12', status: 'Played', score: '21 – 18', winner: 'Arun Kumar / Unni' },
+  { date: '01-Dec-2026', isoDate: '2026-12-01', day: 'Tuesday', court: 'Court 5', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y03', pair2Id: 'Y09', status: 'Postponed' },
+  { date: '01-Dec-2026', isoDate: '2026-12-01', day: 'Tuesday', court: 'Court 4', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y03', pair2Id: 'Y07', status: 'Played', score: '14 – 21', winner: 'Jenson / Jolly' },
+  { date: '01-Dec-2026', isoDate: '2026-12-01', day: 'Tuesday', court: 'Court 5', categoryId: 'blue', groupId: 'B', pair1Id: 'B04', pair2Id: 'B08', status: 'Played', score: '21 – 11', winner: 'Jinil / Harijith' },
 
   // 02-Dec-2026 (Wednesday) — 4 matches
   { date: '02-Dec-2026', isoDate: '2026-12-02', day: 'Wednesday', court: 'Court 5', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y05', pair2Id: 'Y09', status: 'To Be Played' },
@@ -107,7 +107,7 @@ const RAW_OFFICIAL_FIXTURES: RawFixtureSpec[] = [
   // 08-Dec-2026 (Tuesday) — 4 matches
   { date: '08-Dec-2026', isoDate: '2026-12-08', day: 'Tuesday', court: 'Court 5', categoryId: 'orange', groupId: 'B', pair1Id: 'O02', pair2Id: 'O06', status: 'To Be Played' },
   { date: '08-Dec-2026', isoDate: '2026-12-08', day: 'Tuesday', court: 'Court 4', categoryId: 'orange', groupId: 'A', pair1Id: 'O05', pair2Id: 'O13', status: 'To Be Played' },
-  { date: '08-Dec-2026', isoDate: '2026-12-08', day: 'Tuesday', court: 'Court 3', categoryId: 'blue', groupId: 'B', pair1Id: 'B04', pair2Id: 'B08', status: 'To Be Played' },
+  { date: '08-Dec-2026', isoDate: '2026-12-08', day: 'Tuesday', court: 'Court 3', categoryId: 'blue', groupId: 'B', pair1Id: 'B02', pair2Id: 'B04', status: 'To Be Played' },
   { date: '08-Dec-2026', isoDate: '2026-12-08', day: 'Tuesday', court: 'Court 5', categoryId: 'orange', groupId: 'C', pair1Id: 'O11', pair2Id: 'O15', status: 'To Be Played' },
 ];
 
