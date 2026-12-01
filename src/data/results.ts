@@ -1,6 +1,43 @@
 import type { MatchResult } from '../types/tournament';
 
 /**
+ * Global Last Updated timestamp for official match results and standings (IST, UTC+05:30).
+ * Update this timestamp in the same Git commit whenever scorecard or standings-affecting data changes.
+ */
+export const RESULTS_LAST_UPDATED_ISO = '2026-12-01T22:26:00+05:30';
+
+/**
+ * Formats an ISO timestamp deterministically in Indian Standard Time (IST):
+ * e.g. "01 Dec 2026, 10:26 PM IST". Does not depend on the visitor's browser clock or timezone.
+ */
+export function formatResultsLastUpdatedIst(isoTimestamp: string): string {
+  const date = new Date(isoTimestamp);
+  if (Number.isNaN(date.getTime())) return isoTimestamp;
+
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kolkata',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  }).formatToParts(date);
+
+  const getPart = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? '';
+
+  const day = getPart('day');
+  const month = getPart('month');
+  const year = getPart('year');
+  const hour = getPart('hour');
+  const minute = getPart('minute');
+  const period = getPart('dayPeriod').toUpperCase();
+
+  return `${day} ${month} ${year}, ${hour}:${minute} ${period} IST`;
+}
+
+/**
  * Official completed match results. Group standings and category statistics update automatically.
  * Scores are aligned to fixture pair order (pair1Score vs pair2Score).
  */

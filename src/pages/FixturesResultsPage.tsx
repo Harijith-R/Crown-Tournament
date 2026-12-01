@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   Check,
   CheckCircle2,
+  Clock,
   RotateCcw,
   Share2,
   Trophy,
@@ -19,7 +20,11 @@ import {
   OFFICIAL_FIXTURE_DATES,
   OFFICIAL_MATCH_COURTS,
 } from '../data/fixtures';
-import { OFFICIAL_RESULTS } from '../data/results';
+import {
+  OFFICIAL_RESULTS,
+  RESULTS_LAST_UPDATED_ISO,
+  formatResultsLastUpdatedIst,
+} from '../data/results';
 import {
   COMMITTEE_AUTHORITY_STATEMENT,
   STAGE_SCORING_CONFIG,
@@ -414,6 +419,16 @@ export function FixturesResultsPage() {
               <p className="mt-2 text-sm leading-relaxed sm:text-base text-[#A1A1A1]">
                 {TOURNAMENT_INFO.dateRange} · Official Matches on Courts 3, 4 &amp; 5 (Courts 1 &amp; 2 warm-up only, subject to availability)
               </p>
+              <div className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-sm border border-[#D4AF37]/25 bg-[#151515]/85 px-3.5 py-2 text-xs sm:text-sm">
+                <Clock className="h-3.5 w-3.5 shrink-0 text-[#D4AF37]" aria-hidden="true" />
+                <span className="text-[#A1A1A1]">Last updated:</span>
+                <time
+                  dateTime={RESULTS_LAST_UPDATED_ISO}
+                  className="font-mono-data font-medium text-[#F5D77A] tabular-nums"
+                >
+                  {formatResultsLastUpdatedIst(RESULTS_LAST_UPDATED_ISO)}
+                </time>
+              </div>
             </div>
           </div>
         </motion.div>
