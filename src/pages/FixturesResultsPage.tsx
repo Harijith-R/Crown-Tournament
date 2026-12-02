@@ -1595,7 +1595,7 @@ export function FixturesResultsPage() {
                           )}
                           {winnerPair && (
                             <span className="font-mono-data text-[#A1A1A1] tabular-nums">
-                              Won by {margin} pts
+                              {fixture.status === 'Walkover' ? 'Walkover' : `Won by ${margin} pts`}
                             </span>
                           )}
                         </div>

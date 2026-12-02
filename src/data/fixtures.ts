@@ -66,16 +66,16 @@ const RAW_OFFICIAL_FIXTURES: RawFixtureSpec[] = [
   { date: '01-Dec-2026', isoDate: '2026-12-01', day: 'Tuesday', court: 'Court 4', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y03', pair2Id: 'Y07', status: 'Played', score: '14 – 21', winner: 'Jenson / Jolly' },
   { date: '01-Dec-2026', isoDate: '2026-12-01', day: 'Tuesday', court: 'Court 5', categoryId: 'blue', groupId: 'B', pair1Id: 'B04', pair2Id: 'B08', status: 'Played', score: '21 – 11', winner: 'Jinil / Harijith' },
 
-  // 02-Dec-2026 (Wednesday) — 4 matches
-  { date: '02-Dec-2026', isoDate: '2026-12-02', day: 'Wednesday', court: 'Court 5', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y05', pair2Id: 'Y09', status: 'To Be Played' },
-  { date: '02-Dec-2026', isoDate: '2026-12-02', day: 'Wednesday', court: 'Court 4', categoryId: 'orange', groupId: 'D', pair1Id: 'O04', pair2Id: 'O08', status: 'To Be Played' },
-  { date: '02-Dec-2026', isoDate: '2026-12-02', day: 'Wednesday', court: 'Court 5', categoryId: 'orange', groupId: 'C', pair1Id: 'O03', pair2Id: 'O11', status: 'To Be Played' },
-  { date: '02-Dec-2026', isoDate: '2026-12-02', day: 'Wednesday', court: 'Court 3', categoryId: 'orange', groupId: 'C', pair1Id: 'O07', pair2Id: 'O11', status: 'To Be Played' },
+  // 02-Dec-2026 (Wednesday) — 4 matches (3 Played, 1 Walkover)
+  { date: '02-Dec-2026', isoDate: '2026-12-02', day: 'Wednesday', court: 'Court 5', categoryId: 'yellow', groupId: 'B', pair1Id: 'Y06', pair2Id: 'Y08', status: 'Played', score: '21 – 13', winner: 'Vishnu Krishnan / Jeevan' },
+  { date: '02-Dec-2026', isoDate: '2026-12-02', day: 'Wednesday', court: 'Court 4', categoryId: 'orange', groupId: 'D', pair1Id: 'O04', pair2Id: 'O08', status: 'Walkover', score: '0 – 21 (WO)', winner: 'Rajesh / Santosh' },
+  { date: '02-Dec-2026', isoDate: '2026-12-02', day: 'Wednesday', court: 'Court 5', categoryId: 'orange', groupId: 'C', pair1Id: 'O03', pair2Id: 'O11', status: 'Played', score: '21 – 18', winner: 'Ajith Mathew / Balu' },
+  { date: '02-Dec-2026', isoDate: '2026-12-02', day: 'Wednesday', court: 'Court 3', categoryId: 'orange', groupId: 'C', pair1Id: 'O07', pair2Id: 'O11', status: 'Played', score: '21 – 12', winner: 'Ajas / Akash' },
 
   // 03-Dec-2026 (Thursday) — 4 matches
   { date: '03-Dec-2026', isoDate: '2026-12-03', day: 'Thursday', court: 'Court 5', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y01', pair2Id: 'Y03', status: 'To Be Played' },
   { date: '03-Dec-2026', isoDate: '2026-12-03', day: 'Thursday', court: 'Court 3', categoryId: 'blue', groupId: 'A', pair1Id: 'B01', pair2Id: 'B07', status: 'To Be Played' },
-  { date: '03-Dec-2026', isoDate: '2026-12-03', day: 'Thursday', court: 'Court 5', categoryId: 'yellow', groupId: 'B', pair1Id: 'Y06', pair2Id: 'Y08', status: 'To Be Played' },
+  { date: '03-Dec-2026', isoDate: '2026-12-03', day: 'Thursday', court: 'Court 5', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y05', pair2Id: 'Y09', status: 'To Be Played' },
   { date: '03-Dec-2026', isoDate: '2026-12-03', day: 'Thursday', court: 'Court 4', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y05', pair2Id: 'Y07', status: 'To Be Played' },
 
   // 05-Dec-2026 (Saturday) — 8 matches

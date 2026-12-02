@@ -4,7 +4,7 @@ import type { MatchResult } from '../types/tournament';
  * Global Last Updated timestamp for official match results and standings (IST, UTC+05:30).
  * Update this timestamp in the same Git commit whenever scorecard or standings-affecting data changes.
  */
-export const RESULTS_LAST_UPDATED_ISO = '2026-12-01T22:26:00+05:30';
+export const RESULTS_LAST_UPDATED_ISO = '2026-12-02T09:36:00+05:30';
 
 /**
  * Formats an ISO timestamp deterministically in Indian Standard Time (IST):
@@ -160,5 +160,34 @@ export const OFFICIAL_RESULTS: MatchResult[] = [
     pair1Score: 21,
     pair2Score: 11,
     winnerPairId: 'B04',
+  },
+  // 02-Dec-2026 (Wednesday) — Yellow Group B: Vishnu Krishnan / Jeevan def. Akhil George / Arul A (21–13)
+  {
+    fixtureId: 'fix-25',
+    pair1Score: 21,
+    pair2Score: 13,
+    winnerPairId: 'Y06',
+  },
+  // 02-Dec-2026 (Wednesday) — Orange Group D: Rajesh / Santosh def. Arun Kumar / Unni (Walkover, 21–0)
+  {
+    fixtureId: 'fix-26',
+    pair1Score: 0,
+    pair2Score: 21,
+    winnerPairId: 'O08',
+    notes: 'Walkover',
+  },
+  // 02-Dec-2026 (Wednesday) — Orange Group C: Ajith Mathew / Balu def. Deepesh / Dinesh (21–18)
+  {
+    fixtureId: 'fix-27',
+    pair1Score: 21,
+    pair2Score: 18,
+    winnerPairId: 'O03',
+  },
+  // 02-Dec-2026 (Wednesday) — Orange Group C: Ajas / Akash def. Deepesh / Dinesh (21–12)
+  {
+    fixtureId: 'fix-28',
+    pair1Score: 21,
+    pair2Score: 12,
+    winnerPairId: 'O07',
   },
 ];
