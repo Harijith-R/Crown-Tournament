@@ -4,7 +4,7 @@ import type { MatchResult } from '../types/tournament';
  * Global Last Updated timestamp for official match results and standings (IST, UTC+05:30).
  * Update this timestamp in the same Git commit whenever scorecard or standings-affecting data changes.
  */
-export const RESULTS_LAST_UPDATED_ISO = '2026-12-02T09:36:00+05:30';
+export const RESULTS_LAST_UPDATED_ISO = '2026-12-03T15:20:00+05:30';
 
 /**
  * Formats an ISO timestamp deterministically in Indian Standard Time (IST):
@@ -189,5 +189,26 @@ export const OFFICIAL_RESULTS: MatchResult[] = [
     pair1Score: 21,
     pair2Score: 12,
     winnerPairId: 'O07',
+  },
+  // 03-Dec-2026 (Thursday) — Orange Group A: Prasanth / Manoj def. Anand John / Mahipal (21–19)
+  {
+    fixtureId: 'fix-19',
+    pair1Score: 19,
+    pair2Score: 21,
+    winnerPairId: 'O09',
+  },
+  // 03-Dec-2026 (Thursday) — Yellow Group A: Jenson / Jolly def. Jayan / Sam Jerry (21–6)
+  {
+    fixtureId: 'fix-32',
+    pair1Score: 6,
+    pair2Score: 21,
+    winnerPairId: 'Y07',
+  },
+  // 03-Dec-2026 (Thursday) — Yellow Group B: Vicky / Abishek def. Akhil George / Arul A (21–18)
+  {
+    fixtureId: 'fix-46',
+    pair1Score: 21,
+    pair2Score: 18,
+    winnerPairId: 'Y04',
   },
 ];
