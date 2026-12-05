@@ -59,6 +59,7 @@ const STATUS_FILTER_OPTIONS: Array<'ALL' | MatchStatus> = [
   'Rescheduled',
   'Cancelled',
   'Walkover',
+  'Withdrawn',
 ];
 
 const STATUS_STYLES: Record<MatchStatus, { label: string; className: string }> = {
@@ -85,6 +86,10 @@ const STATUS_STYLES: Record<MatchStatus, { label: string; className: string }> =
   Walkover: {
     label: 'Walkover',
     className: 'text-emerald-200 border-emerald-400/45 bg-emerald-500/10',
+  },
+  Withdrawn: {
+    label: 'Withdrawn',
+    className: 'text-rose-200 border-rose-400/55 bg-rose-500/15 font-medium',
   },
 };
 
@@ -718,9 +723,13 @@ export function FixturesResultsPage() {
               const hlCat = CATEGORY_MAP[highlightedFixture.categoryId];
               const hlPair1 = pairMap.get(highlightedFixture.pair1Id);
               const hlPair2 = pairMap.get(highlightedFixture.pair2Id);
+              const hlPair1Name =
+                highlightedFixture.pair1DisplayName ?? hlPair1?.displayName ?? highlightedFixture.pair1Id;
+              const hlPair2Name =
+                highlightedFixture.pair2DisplayName ?? hlPair2?.displayName ?? highlightedFixture.pair2Id;
               const hlRes = resultMap.get(highlightedFixture.id);
               const hlCopied = copiedFixtureId === highlightedFixture.id;
-              const hlMatchText = `${hlPair1?.displayName ?? highlightedFixture.pair1Id} vs ${hlPair2?.displayName ?? highlightedFixture.pair2Id}`;
+              const hlMatchText = `${hlPair1Name} vs ${hlPair2Name}`;
 
               return (
                 <div className="mt-5 surface-panel-gold rounded-sm p-4 sm:p-5">
@@ -800,6 +809,8 @@ export function FixturesResultsPage() {
                         const cat = CATEGORY_MAP[fixture.categoryId];
                         const pair1 = pairMap.get(fixture.pair1Id);
                         const pair2 = pairMap.get(fixture.pair2Id);
+                        const pair1Name = fixture.pair1DisplayName ?? pair1?.displayName ?? fixture.pair1Id;
+                        const pair2Name = fixture.pair2DisplayName ?? pair2?.displayName ?? fixture.pair2Id;
                         const res = resultMap.get(fixture.id);
                         const winnerId = determineMatchWinner(fixture, res);
                         const winnerPair = winnerId ? pairMap.get(winnerId) : undefined;
@@ -807,7 +818,7 @@ export function FixturesResultsPage() {
                         const isPostponed = fixture.status === 'Postponed';
                         const isHighlighted = highlightedFixture?.id === fixture.id;
                         const isCopied = copiedFixtureId === fixture.id;
-                        const matchLabel = `${pair1?.displayName ?? fixture.pair1Id} vs ${pair2?.displayName ?? fixture.pair2Id}`;
+                        const matchLabel = `${pair1Name} vs ${pair2Name}`;
 
                         const scoreDisplay = res
                           ? `${res.pair1Score} – ${res.pair2Score}`
@@ -846,11 +857,11 @@ export function FixturesResultsPage() {
                             </td>
                             <td className="px-3.5 py-3 text-sm text-white">
                               <span className={winnerId === fixture.pair1Id ? 'font-semibold text-[#F5D77A]' : 'font-medium'}>
-                                {pair1?.displayName ?? fixture.pair1Id}
+                                {pair1Name}
                               </span>
                               <span className="mx-2 text-xs text-[#A1A1A1]">vs</span>
                               <span className={winnerId === fixture.pair2Id ? 'font-semibold text-[#F5D77A]' : 'font-medium'}>
-                                {pair2?.displayName ?? fixture.pair2Id}
+                                {pair2Name}
                               </span>
                             </td>
                             <td className="px-3.5 py-3 text-center font-mono-data text-xs text-[#D0D0D0] whitespace-nowrap">
@@ -911,6 +922,8 @@ export function FixturesResultsPage() {
                   const cat = CATEGORY_MAP[fixture.categoryId];
                   const pair1 = pairMap.get(fixture.pair1Id);
                   const pair2 = pairMap.get(fixture.pair2Id);
+                  const pair1Name = fixture.pair1DisplayName ?? pair1?.displayName ?? fixture.pair1Id;
+                  const pair2Name = fixture.pair2DisplayName ?? pair2?.displayName ?? fixture.pair2Id;
                   const res = resultMap.get(fixture.id);
                   const winnerId = determineMatchWinner(fixture, res);
                   const winnerPair = winnerId ? pairMap.get(winnerId) : undefined;
@@ -919,7 +932,7 @@ export function FixturesResultsPage() {
                   const isHighlighted = highlightedFixture?.id === fixture.id;
                   const isCopied = copiedFixtureId === fixture.id;
                   const hasScore = Boolean(res);
-                  const matchLabel = `${pair1?.displayName ?? fixture.pair1Id} vs ${pair2?.displayName ?? fixture.pair2Id}`;
+                  const matchLabel = `${pair1Name} vs ${pair2Name}`;
 
                   return (
                     <article
@@ -972,7 +985,7 @@ export function FixturesResultsPage() {
                                   : 'font-semibold text-white'
                             }`}
                           >
-                            {pair1?.displayName ?? fixture.pair1Id}{' '}
+                            {pair1Name}{' '}
                             <span className="font-mono-data text-[11px] font-normal text-[#A1A1A1]">
                               ({fixture.pair1Id})
                             </span>
@@ -1008,7 +1021,7 @@ export function FixturesResultsPage() {
                                   : 'font-semibold text-white'
                             }`}
                           >
-                            {pair2?.displayName ?? fixture.pair2Id}{' '}
+                            {pair2Name}{' '}
                             <span className="font-mono-data text-[11px] font-normal text-[#A1A1A1]">
                               ({fixture.pair2Id})
                             </span>
@@ -1532,12 +1545,14 @@ export function FixturesResultsPage() {
                   const cat = CATEGORY_MAP[fixture.categoryId];
                   const pair1 = pairMap.get(fixture.pair1Id);
                   const pair2 = pairMap.get(fixture.pair2Id);
+                  const pair1Name = fixture.pair1DisplayName ?? pair1?.displayName ?? fixture.pair1Id;
+                  const pair2Name = fixture.pair2DisplayName ?? pair2?.displayName ?? fixture.pair2Id;
                   const res = resultMap.get(fixture.id);
                   const winnerId = determineMatchWinner(fixture, res);
                   const winnerPair = winnerId ? pairMap.get(winnerId) : undefined;
                   const margin = res ? Math.abs(res.pair1Score - res.pair2Score) : 0;
                   const isCopied = copiedFixtureId === fixture.id;
-                  const matchLabel = `${pair1?.displayName ?? fixture.pair1Id} vs ${pair2?.displayName ?? fixture.pair2Id}`;
+                  const matchLabel = `${pair1Name} vs ${pair2Name}`;
 
                   return (
                     <div key={fixture.id} className="surface-panel rounded-sm p-4 sm:p-5">
@@ -1557,7 +1572,7 @@ export function FixturesResultsPage() {
                               winnerId === fixture.pair1Id ? 'text-[#F5D77A]' : 'text-white/80'
                             }`}
                           >
-                            {pair1?.displayName ?? fixture.pair1Id}
+                            {pair1Name}
                           </span>
                           <span
                             className={`shrink-0 font-mono-data text-lg font-bold tabular-nums ${
@@ -1573,7 +1588,7 @@ export function FixturesResultsPage() {
                               winnerId === fixture.pair2Id ? 'text-[#F5D77A]' : 'text-white/80'
                             }`}
                           >
-                            {pair2?.displayName ?? fixture.pair2Id}
+                            {pair2Name}
                           </span>
                           <span
                             className={`shrink-0 font-mono-data text-lg font-bold tabular-nums ${
@@ -1595,7 +1610,11 @@ export function FixturesResultsPage() {
                           )}
                           {winnerPair && (
                             <span className="font-mono-data text-[#A1A1A1] tabular-nums">
-                              {fixture.status === 'Walkover' ? 'Walkover' : `Won by ${margin} pts`}
+                              {fixture.status === 'Walkover'
+                                ? 'Walkover'
+                                : fixture.status === 'Withdrawn'
+                                  ? 'Withdrawn'
+                                  : `Won by ${margin} pts`}
                             </span>
                           )}
                         </div>

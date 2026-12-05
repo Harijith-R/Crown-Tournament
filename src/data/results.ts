@@ -4,7 +4,7 @@ import type { MatchResult } from '../types/tournament';
  * Global Last Updated timestamp for official match results and standings (IST, UTC+05:30).
  * Update this timestamp in the same Git commit whenever scorecard or standings-affecting data changes.
  */
-export const RESULTS_LAST_UPDATED_ISO = '2026-12-05T09:25:00+05:30';
+export const RESULTS_LAST_UPDATED_ISO = '2026-12-05T16:07:00+05:30';
 
 /**
  * Formats an ISO timestamp deterministically in Indian Standard Time (IST):
@@ -294,5 +294,29 @@ export const OFFICIAL_RESULTS: MatchResult[] = [
     pair1Score: 21,
     pair2Score: 13,
     winnerPairId: 'O08',
+  },
+  // Blue Group A — Alan / Ganesh Withdrawn (0–0): Denny / Suchith awarded win
+  {
+    fixtureId: 'fix-03',
+    pair1Score: 0,
+    pair2Score: 0,
+    winnerPairId: 'B01',
+    notes: 'Withdrawn',
+  },
+  // Blue Group A — Alan / Ganesh Withdrawn (0–0): Rajiv / Nibin awarded win
+  {
+    fixtureId: 'fix-08',
+    pair1Score: 0,
+    pair2Score: 0,
+    winnerPairId: 'B07',
+    notes: 'Withdrawn',
+  },
+  // Blue Group A — Alan / Ganesh Withdrawn (0–0): Manoj / Vivek awarded win
+  {
+    fixtureId: 'fix-49',
+    pair1Score: 0,
+    pair2Score: 0,
+    winnerPairId: 'B03',
+    notes: 'Withdrawn',
   },
 ];

@@ -18,7 +18,7 @@ export const CONFIRMED_PAIR_SPECS: ConfirmedPairSpec[] = [
   { pairId: 'B02', categoryId: 'blue', groupId: 'B', seedPosition: 1, player1Name: 'Anush', player2Name: 'Ajmal' },
   { pairId: 'B04', categoryId: 'blue', groupId: 'B', seedPosition: 2, player1Name: 'Jinil', player2Name: 'Harijith' },
   { pairId: 'B06', categoryId: 'blue', groupId: 'B', seedPosition: 3, player1Name: 'Pramod', player2Name: 'Vishnu' },
-  { pairId: 'B08', categoryId: 'blue', groupId: 'B', seedPosition: 4, player1Name: 'Siyad', player2Name: 'Ajay' },
+  { pairId: 'B08', categoryId: 'blue', groupId: 'B', seedPosition: 4, player1Name: 'Siyad', player2Name: 'Ganesh' },
 
   // Orange Category – 17 Pairs (Group A = 5, Group B = 4, Group C = 4, Group D = 4)
   { pairId: 'O01', categoryId: 'orange', groupId: 'A', seedPosition: 1, player1Name: 'Sajith', player2Name: 'Vishnu Ullas' },

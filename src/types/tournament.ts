@@ -8,7 +8,8 @@ export type MatchStatus =
   | 'Played'
   | 'Rescheduled'
   | 'Cancelled'
-  | 'Walkover';
+  | 'Walkover'
+  | 'Withdrawn';
 
 export type KnockoutRoundName = 'Quarter-finals' | 'Semifinals' | 'Final';
 
@@ -117,6 +118,8 @@ export interface FixtureMatch {
   match: string;
   pair1Id: string;
   pair2Id: string;
+  pair1DisplayName?: string;
+  pair2DisplayName?: string;
   score: string;
   winner: string;
   status: MatchStatus;

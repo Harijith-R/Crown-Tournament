@@ -15,7 +15,7 @@ import type {
 import { SCHEDULE_CAPACITY_CONFIG, STAGE_SCORING_CONFIG } from '../data/tournament';
 
 export function isCompletedMatchStatus(status: MatchStatus): boolean {
-  return status === 'Played' || status === 'Walkover';
+  return status === 'Played' || status === 'Walkover' || status === 'Withdrawn';
 }
 
 export function sortFixturesChronologically(fixtures: FixtureMatch[]): FixtureMatch[] {
@@ -156,12 +156,13 @@ export function calculateGroupStandings(
     s2.pointsFor += result.pair2Score;
     s2.pointsAgainst += result.pair1Score;
 
-    if (result.pair1Score > result.pair2Score) {
+    const winnerId = determineMatchWinner(fixture, result);
+    if (winnerId === fixture.pair1Id) {
       s1.won += 1;
       s1.tablePoints += STAGE_SCORING_CONFIG.winTablePoints;
       s2.lost += 1;
       s2.tablePoints += STAGE_SCORING_CONFIG.lossTablePoints;
-    } else if (result.pair2Score > result.pair1Score) {
+    } else if (winnerId === fixture.pair2Id) {
       s2.won += 1;
       s2.tablePoints += STAGE_SCORING_CONFIG.winTablePoints;
       s1.lost += 1;
