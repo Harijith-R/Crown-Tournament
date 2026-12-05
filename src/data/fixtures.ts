@@ -66,7 +66,7 @@ const RAW_OFFICIAL_FIXTURES: RawFixtureSpec[] = [
   { date: '01-Dec-2026', isoDate: '2026-12-01', day: 'Tuesday', court: 'Court 3', categoryId: 'orange', groupId: 'D', pair1Id: 'O04', pair2Id: 'O12', status: 'Played', score: '21 – 18', winner: 'Arun Kumar / Unni' },
   { date: '01-Dec-2026', isoDate: '2026-12-01', day: 'Tuesday', court: 'Court 5', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y03', pair2Id: 'Y09', status: 'Postponed' },
   { date: '01-Dec-2026', isoDate: '2026-12-01', day: 'Tuesday', court: 'Court 4', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y03', pair2Id: 'Y07', status: 'Played', score: '14 – 21', winner: 'Jenson / Jolly' },
-  { date: '01-Dec-2026', isoDate: '2026-12-01', day: 'Tuesday', court: 'Court 5', categoryId: 'blue', groupId: 'B', pair1Id: 'B04', pair2Id: 'B08', pair2DisplayName: 'Siyad / Ajay', status: 'Played', score: '21 – 11', winner: 'Jinil / Harijith' },
+  { date: '01-Dec-2026', isoDate: '2026-12-01', day: 'Tuesday', court: 'Court 5', categoryId: 'blue', groupId: 'B', pair1Id: 'B04', pair2Id: 'B08', status: 'Played', score: '21 – 11', winner: 'Jinil / Harijith' },
 
   // 02-Dec-2026 (Wednesday) — 4 matches (3 Played, 1 Walkover)
   { date: '02-Dec-2026', isoDate: '2026-12-02', day: 'Wednesday', court: 'Court 5', categoryId: 'yellow', groupId: 'B', pair1Id: 'Y06', pair2Id: 'Y08', status: 'Played', score: '21 – 13', winner: 'Vishnu Krishnan / Jeevan' },
