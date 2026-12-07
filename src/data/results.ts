@@ -4,7 +4,7 @@ import type { MatchResult } from '../types/tournament';
  * Global Last Updated timestamp for official match results and standings (IST, UTC+05:30).
  * Update this timestamp in the same Git commit whenever scorecard or standings-affecting data changes.
  */
-export const RESULTS_LAST_UPDATED_ISO = '2026-12-07T12:26:27+05:30';
+export const RESULTS_LAST_UPDATED_ISO = '2026-12-07T16:39:23+05:30';
 
 /**
  * Formats an ISO timestamp deterministically in Indian Standard Time (IST):
@@ -295,26 +295,26 @@ export const OFFICIAL_RESULTS: MatchResult[] = [
     pair2Score: 13,
     winnerPairId: 'O08',
   },
-  // Blue Group A — Alan / Ganesh Withdrawn (0–0): Denny / Suchith awarded win
+  // Blue Group A — Alan / Ganesh Withdrawn (21–0): Denny / Suchith awarded win
   {
     fixtureId: 'fix-03',
-    pair1Score: 0,
+    pair1Score: 21,
     pair2Score: 0,
     winnerPairId: 'B01',
     notes: 'Withdrawn',
   },
-  // Blue Group A — Alan / Ganesh Withdrawn (0–0): Rajiv / Nibin awarded win
+  // Blue Group A — Alan / Ganesh Withdrawn (21–0): Rajiv / Nibin awarded win
   {
     fixtureId: 'fix-08',
     pair1Score: 0,
-    pair2Score: 0,
+    pair2Score: 21,
     winnerPairId: 'B07',
     notes: 'Withdrawn',
   },
-  // Blue Group A — Alan / Ganesh Withdrawn (0–0): Manoj / Vivek awarded win
+  // Blue Group A — Alan / Ganesh Withdrawn (21–0): Manoj / Vivek awarded win
   {
     fixtureId: 'fix-49',
-    pair1Score: 0,
+    pair1Score: 21,
     pair2Score: 0,
     winnerPairId: 'B03',
     notes: 'Withdrawn',
@@ -361,5 +361,29 @@ export const OFFICIAL_RESULTS: MatchResult[] = [
     pair1Score: 21,
     pair2Score: 13,
     winnerPairId: 'O03',
+  },
+  // 28-Nov-2026 (Saturday) — Blue Group B: Siyad / Ajay Withdrawn (21–0): Anush / Ajmal awarded win
+  {
+    fixtureId: 'fix-07',
+    pair1Score: 21,
+    pair2Score: 0,
+    winnerPairId: 'B02',
+    notes: 'Withdrawn',
+  },
+  // 04-Dec-2026 (Friday) — Blue Group B: Siyad / Ajay Withdrawn (21–0): Pramod / Vishnu awarded win
+  {
+    fixtureId: 'fix-45',
+    pair1Score: 21,
+    pair2Score: 0,
+    winnerPairId: 'B06',
+    notes: 'Withdrawn',
+  },
+  // 01-Dec-2026 (Tuesday) — Yellow Group A: Manoj / Pradeep def. Goutham / Ullas (Walkover, 21–0)
+  {
+    fixtureId: 'fix-22',
+    pair1Score: 21,
+    pair2Score: 0,
+    winnerPairId: 'Y03',
+    notes: 'Walkover',
   },
 ];
