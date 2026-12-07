@@ -4,7 +4,7 @@ import type { MatchResult } from '../types/tournament';
  * Global Last Updated timestamp for official match results and standings (IST, UTC+05:30).
  * Update this timestamp in the same Git commit whenever scorecard or standings-affecting data changes.
  */
-export const RESULTS_LAST_UPDATED_ISO = '2026-12-05T16:07:00+05:30';
+export const RESULTS_LAST_UPDATED_ISO = '2026-12-07T12:26:27+05:30';
 
 /**
  * Formats an ISO timestamp deterministically in Indian Standard Time (IST):
@@ -318,5 +318,48 @@ export const OFFICIAL_RESULTS: MatchResult[] = [
     pair2Score: 0,
     winnerPairId: 'B03',
     notes: 'Withdrawn',
+  },
+  // 06-Dec-2026 (Sunday) — Yellow Group A: Jayan / Sam Jerry def. Goutham / Ullas (Walkover, 21–0)
+  {
+    fixtureId: 'fix-31',
+    pair1Score: 21,
+    pair2Score: 0,
+    winnerPairId: 'Y05',
+    notes: 'Walkover',
+  },
+  // 06-Dec-2026 (Sunday) — Orange Group D: Binu / Ashim def. Arun Kumar / Unni (21–14)
+  {
+    fixtureId: 'fix-36',
+    pair1Score: 14,
+    pair2Score: 21,
+    winnerPairId: 'O16',
+  },
+  // 07-Dec-2026 (Monday) — Blue Group B: Jinil / Harijith def. Anush / Ajmal (21–17)
+  {
+    fixtureId: 'fix-55',
+    pair1Score: 17,
+    pair2Score: 21,
+    winnerPairId: 'B04',
+  },
+  // 07-Dec-2026 (Monday) — Orange Group B: Vinu / Dinoop def. Nandakumar / Jinosh (21–17)
+  {
+    fixtureId: 'fix-44',
+    pair1Score: 17,
+    pair2Score: 21,
+    winnerPairId: 'O10',
+  },
+  // 07-Dec-2026 (Monday) — Orange Group C: Deepesh / Dinesh def. Antony David / Lakshmi Suchith (21–17)
+  {
+    fixtureId: 'fix-56',
+    pair1Score: 21,
+    pair2Score: 17,
+    winnerPairId: 'O11',
+  },
+  // 07-Dec-2026 (Monday) — Orange Group C: Ajith Mathew / Balu def. Antony David / Lakshmi Suchith (21–13)
+  {
+    fixtureId: 'fix-06',
+    pair1Score: 21,
+    pair2Score: 13,
+    winnerPairId: 'O03',
   },
 ];
