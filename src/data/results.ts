@@ -4,7 +4,7 @@ import type { MatchResult } from '../types/tournament';
  * Global Last Updated timestamp for official match results and standings (IST, UTC+05:30).
  * Update this timestamp in the same Git commit whenever scorecard or standings-affecting data changes.
  */
-export const RESULTS_LAST_UPDATED_ISO = '2026-12-07T16:39:23+05:30';
+export const RESULTS_LAST_UPDATED_ISO = '2026-12-08T11:23:34+05:30';
 
 /**
  * Formats an ISO timestamp deterministically in Indian Standard Time (IST):
@@ -384,6 +384,50 @@ export const OFFICIAL_RESULTS: MatchResult[] = [
     pair1Score: 21,
     pair2Score: 0,
     winnerPairId: 'Y03',
+    notes: 'Walkover',
+  },
+  // 08-Dec-2026 (Tuesday) — Orange Group A: Alex / Sinoy def. Sajith / Vishnu Ullas (21–13)
+  {
+    fixtureId: 'fix-34',
+    pair1Score: 13,
+    pair2Score: 21,
+    winnerPairId: 'O17',
+  },
+  // 08-Dec-2026 (Tuesday) — Orange Group A: Younus / Ajith TS def. Anand John / Mahipal (21–18)
+  {
+    fixtureId: 'fix-54',
+    pair1Score: 18,
+    pair2Score: 21,
+    winnerPairId: 'O13',
+  },
+  // 08-Dec-2026 (Tuesday) — Yellow Group A: Jibin Mathew / Upendra def. Manoj / Pradeep (21–19)
+  {
+    fixtureId: 'fix-29',
+    pair1Score: 21,
+    pair2Score: 19,
+    winnerPairId: 'Y01',
+  },
+  // 08-Dec-2026 (Tuesday) — Yellow Group A: Jibin Mathew / Upendra def. Jenson / Jolly (21–14)
+  {
+    fixtureId: 'fix-37',
+    pair1Score: 21,
+    pair2Score: 14,
+    winnerPairId: 'Y01',
+  },
+  // 08-Dec-2026 (Tuesday) — Yellow Group A: Jibin Mathew / Upendra def. Goutham / Ullas (Walkover, 21–0)
+  {
+    fixtureId: 'fix-39',
+    pair1Score: 21,
+    pair2Score: 0,
+    winnerPairId: 'Y01',
+    notes: 'Walkover',
+  },
+  // 08-Dec-2026 (Tuesday) — Yellow Group B: Vicky / Abishek def. Bibu / Vismaya (Walkover, 21–0)
+  {
+    fixtureId: 'fix-52',
+    pair1Score: 0,
+    pair2Score: 21,
+    winnerPairId: 'Y04',
     notes: 'Walkover',
   },
 ];
