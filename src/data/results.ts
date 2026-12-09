@@ -4,7 +4,7 @@ import type { MatchResult } from '../types/tournament';
  * Global Last Updated timestamp for official match results and standings (IST, UTC+05:30).
  * Update this timestamp in the same Git commit whenever scorecard or standings-affecting data changes.
  */
-export const RESULTS_LAST_UPDATED_ISO = '2026-12-08T11:23:34+05:30';
+export const RESULTS_LAST_UPDATED_ISO = '2026-12-09T10:00:57+05:30';
 
 /**
  * Formats an ISO timestamp deterministically in Indian Standard Time (IST):
@@ -429,5 +429,33 @@ export const OFFICIAL_RESULTS: MatchResult[] = [
     pair2Score: 21,
     winnerPairId: 'Y04',
     notes: 'Walkover',
+  },
+  // 09-Dec-2026 (Wednesday) — Orange Group B: Vinod / Gautham def. Nandakumar / Jinosh (21–17)
+  {
+    fixtureId: 'fix-53',
+    pair1Score: 17,
+    pair2Score: 21,
+    winnerPairId: 'O06',
+  },
+  // 09-Dec-2026 (Wednesday) — Orange Quarter-final 1: Younus / Ajith TS def. Vinu / Dinoop (30–21)
+  {
+    fixtureId: 'fix-57',
+    pair1Score: 30,
+    pair2Score: 21,
+    winnerPairId: 'O13',
+  },
+  // 09-Dec-2026 (Wednesday) — Orange Quarter-final 2: Ajas / Akash def. Binu / Ashim (30–25)
+  {
+    fixtureId: 'fix-58',
+    pair1Score: 30,
+    pair2Score: 25,
+    winnerPairId: 'O07',
+  },
+  // 09-Dec-2026 (Wednesday) — Orange Quarter-final 3: Alex / Sinoy def. Vinod / Gautham (30–20)
+  {
+    fixtureId: 'fix-59',
+    pair1Score: 20,
+    pair2Score: 30,
+    winnerPairId: 'O17',
   },
 ];

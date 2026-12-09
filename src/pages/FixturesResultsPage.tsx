@@ -97,9 +97,24 @@ function isValidCategoryParam(value: string | null): value is CategoryId {
   return value === 'blue' || value === 'orange' || value === 'yellow';
 }
 
+function isValidViewParam(value: string | null): value is DashboardSection {
+  return (
+    value === 'fixtures' ||
+    value === 'teams' ||
+    value === 'standings' ||
+    value === 'brackets' ||
+    value === 'results'
+  );
+}
+
 function buildFixtureDeepLink(fixtureId: string): string {
   const baseUrl = `${window.location.origin}${window.location.pathname}`;
   return `${baseUrl}#/fixtures-results?match=${encodeURIComponent(fixtureId)}`;
+}
+
+function buildKnockoutBracketDeepLink(categoryId: CategoryId): string {
+  const baseUrl = `${window.location.origin}${window.location.pathname}`;
+  return `${baseUrl}#/knockouts/${encodeURIComponent(categoryId)}`;
 }
 
 async function copyTextToClipboard(text: string): Promise<boolean> {
@@ -136,6 +151,10 @@ export function FixturesResultsPage() {
   const initialCategory: CategoryFilter = isValidCategoryParam(initialCatParam)
     ? initialCatParam
     : 'ALL';
+  const initialViewParam = searchParams.get('view');
+  const initialView: DashboardSection = isValidViewParam(initialViewParam)
+    ? initialViewParam
+    : 'fixtures';
 
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>(initialCategory);
   const [specificCategory, setSpecificCategory] = useState<CategoryId>(
@@ -146,8 +165,9 @@ export function FixturesResultsPage() {
   const [selectedCourt, setSelectedCourt] = useState<'ALL' | OfficialCourt>('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | MatchStatus>('ALL');
   const [standingsGroup, setStandingsGroup] = useState<GroupId>('A');
-  const [activeView, setActiveView] = useState<DashboardSection>('fixtures');
+  const [activeView, setActiveView] = useState<DashboardSection>(initialView);
   const [copiedFixtureId, setCopiedFixtureId] = useState<string | null>(null);
+  const [copiedBracketCategory, setCopiedBracketCategory] = useState<CategoryId | null>(null);
   const [toast, setToast] = useState<{
     title: string;
     detail: string;
@@ -179,6 +199,10 @@ export function FixturesResultsPage() {
       setSelectedCategory(paramCat);
       setSpecificCategory(paramCat);
     }
+    const paramView = searchParams.get('view');
+    if (isValidViewParam(paramView) && !searchParams.get('match')) {
+      setActiveView(paramView);
+    }
   }, [searchParams]);
 
   // When arriving via a shared match deep link (?match=fix-XX), ensure it is visible and scroll into view
@@ -209,6 +233,7 @@ export function FixturesResultsPage() {
     const copied = await copyTextToClipboard(deepLink);
 
     if (copied) {
+      setCopiedBracketCategory(null);
       setCopiedFixtureId(fixtureId);
       setToast({
         title: 'Link copied to clipboard',
@@ -228,6 +253,40 @@ export function FixturesResultsPage() {
     }
     copyTimerRef.current = window.setTimeout(() => {
       setCopiedFixtureId(null);
+      setCopiedBracketCategory(null);
+      setToast(null);
+    }, copied ? 2600 : 5000);
+  };
+
+  const handleShareKnockoutBracket = async (
+    categoryId: CategoryId,
+    categoryName: string
+  ) => {
+    const deepLink = buildKnockoutBracketDeepLink(categoryId);
+    const copied = await copyTextToClipboard(deepLink);
+
+    if (copied) {
+      setCopiedFixtureId(null);
+      setCopiedBracketCategory(categoryId);
+      setToast({
+        title: 'Knockout bracket link copied',
+        detail: `${categoryName} Knockout Bracket`,
+        copied: true,
+      });
+    } else {
+      setToast({
+        title: `Copy ${categoryName} bracket link`,
+        detail: deepLink,
+        copied: false,
+      });
+    }
+
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedFixtureId(null);
+      setCopiedBracketCategory(null);
       setToast(null);
     }, copied ? 2600 : 5000);
   };
@@ -258,22 +317,46 @@ export function FixturesResultsPage() {
     }
   }, [activeSpecificConfig, standingsGroup]);
 
+  const handleViewChange = (view: DashboardSection) => {
+    setActiveView(view);
+    const next = new URLSearchParams(searchParams);
+    next.delete('match');
+    if (view === 'fixtures') {
+      next.delete('view');
+    } else {
+      next.set('view', view);
+    }
+    if (view === 'brackets' && !isValidCategoryParam(next.get('category'))) {
+      next.set('category', specificCategory);
+    }
+    setSearchParams(next, { replace: true });
+  };
+
   const handleCategoryChange = (cat: CategoryFilter) => {
     setSelectedCategory(cat);
+    const next = new URLSearchParams(searchParams);
+    next.delete('match');
     if (cat === 'ALL') {
-      setSearchParams({}, { replace: true });
+      next.delete('category');
     } else {
       setSpecificCategory(cat);
-      setSearchParams({ category: cat }, { replace: true });
+      next.set('category', cat);
     }
+    setSearchParams(next, { replace: true });
   };
 
   const handleSpecificCategoryChange = (cat: CategoryId) => {
     setSpecificCategory(cat);
+    const next = new URLSearchParams(searchParams);
+    next.delete('match');
     if (selectedCategory !== 'ALL') {
       setSelectedCategory(cat);
-      setSearchParams({ category: cat }, { replace: true });
+      next.set('category', cat);
+    } else if (activeView === 'brackets') {
+      next.set('view', 'brackets');
+      next.set('category', cat);
     }
+    setSearchParams(next, { replace: true });
   };
 
   const resetFixtureFilters = () => {
@@ -537,7 +620,7 @@ export function FixturesResultsPage() {
                       active ? 'text-[#090909]/80' : cat.textClass
                     }`}
                   >
-                    {cat.totalFixtures}
+                    {OFFICIAL_FIXTURES.filter((f) => f.categoryId === cat.id).length}
                   </span>
                 </button>
               );
@@ -565,7 +648,7 @@ export function FixturesResultsPage() {
                   role="tab"
                   aria-selected={active}
                   type="button"
-                  onClick={() => setActiveView(tab.id)}
+                  onClick={() => handleViewChange(tab.id)}
                   className={`min-h-[44px] sm:min-h-[40px] rounded-sm px-3.5 py-2 text-xs font-medium tracking-[0.08em] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     active
                       ? 'bg-white/12 text-[#F5D77A] border border-[#D4AF37]/45'
@@ -736,13 +819,19 @@ export function FixturesResultsPage() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-[11px] font-semibold tracking-[0.16em] text-[#D4AF37]">
-                        SHARED MATCH DETAILS · {highlightedFixture.date} ({highlightedFixture.day}) · {highlightedFixture.court}
+                        SHARED MATCH DETAILS · {highlightedFixture.date} ({highlightedFixture.day}) · {highlightedFixture.court ?? 'Court TBD'}
                       </p>
                       <p className="mt-1.5 text-base font-semibold leading-snug text-white break-words">
                         {hlMatchText}
                       </p>
                       <p className="mt-1 text-xs text-[#D0D0D0]">
-                        <span className={`font-semibold ${hlCat.textClass}`}>{hlCat.name}</span> · Group {highlightedFixture.groupId} · {highlightedFixture.status}
+                        <span className={`font-semibold ${hlCat.textClass}`}>{hlCat.name}</span> ·{' '}
+                        {highlightedFixture.groupId
+                          ? `Group ${highlightedFixture.groupId}`
+                          : highlightedFixture.knockoutMatchLabel
+                            ? `${highlightedFixture.stageLabel} (${highlightedFixture.knockoutMatchLabel})`
+                            : highlightedFixture.stageLabel}{' '}
+                        · {highlightedFixture.status}
                         {hlRes ? ` · Score: ${hlRes.pair1Score} – ${hlRes.pair2Score}` : ''}
                       </p>
                     </div>
@@ -844,13 +933,19 @@ export function FixturesResultsPage() {
                               {fixture.day}
                             </td>
                             <td className="px-3.5 py-3 font-mono-data text-xs font-medium text-[#F5D77A] whitespace-nowrap">
-                              {fixture.court}
+                              {fixture.court ?? 'Court TBD'}
                             </td>
                             <td className={`px-3.5 py-3 text-xs font-semibold tracking-wide whitespace-nowrap ${cat.textClass}`}>
                               {cat.name}
                             </td>
                             <td className="px-3.5 py-3 font-mono-data text-xs text-white whitespace-nowrap">
-                              Group {fixture.groupId}
+                              {fixture.groupId ? (
+                                `Group ${fixture.groupId}`
+                              ) : (
+                                <span className="font-semibold text-[#F5D77A]">
+                                  {fixture.knockoutMatchLabel ?? fixture.stageLabel}
+                                </span>
+                              )}
                             </td>
                             <td className="px-3.5 py-3 text-xs text-[#A1A1A1] whitespace-nowrap">
                               {fixture.stageLabel}
@@ -964,10 +1059,14 @@ export function FixturesResultsPage() {
                           {cat.name}
                         </span>
                         <span className="text-[#A1A1A1]" aria-hidden="true">·</span>
-                        <span className="font-mono-data text-white">Group {fixture.groupId}</span>
+                        <span className="font-mono-data text-white">
+                          {fixture.groupId
+                            ? `Group ${fixture.groupId}`
+                            : fixture.knockoutMatchLabel ?? fixture.stageLabel}
+                        </span>
                         <span className="text-[#A1A1A1]" aria-hidden="true">·</span>
                         <span className="font-mono-data font-semibold text-[#F5D77A]">
-                          {fixture.court}
+                          {fixture.court ?? 'Court TBD'}
                         </span>
                         <span className="text-[#A1A1A1]" aria-hidden="true">·</span>
                         <span className="text-[#A1A1A1]">{fixture.stageLabel}</span>
@@ -1416,9 +1515,38 @@ export function FixturesResultsPage() {
                   </div>
                 )}
               </div>
-              <span className="text-xs text-[#A1A1A1]">
-                {activeSpecificConfig.knockoutRounds.join(' → ')} · {STAGE_SCORING_CONFIG.knockoutStagePoints} points per game
-              </span>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-xs text-[#A1A1A1]">
+                  {activeSpecificConfig.knockoutRounds.join(' → ')} · {STAGE_SCORING_CONFIG.knockoutStagePoints} points per game
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleShareKnockoutBracket(
+                      activeSpecificConfig.id,
+                      activeSpecificConfig.name
+                    )
+                  }
+                  aria-label={`Copy ${activeSpecificConfig.name} knockout bracket link`}
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-semibold tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
+                    copiedBracketCategory === activeSpecificConfig.id
+                      ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-200'
+                      : 'border-[#D4AF37]/45 bg-[#D4AF37]/10 text-[#F5D77A] hover:border-[#D4AF37] hover:bg-[#D4AF37]/20'
+                  }`}
+                >
+                  {copiedBracketCategory === activeSpecificConfig.id ? (
+                    <>
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      Link Copied
+                    </>
+                  ) : (
+                    <>
+                      <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Copy Link
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
 
             <div className="pb-2">
@@ -1440,45 +1568,86 @@ export function FixturesResultsPage() {
                       </div>
 
                       <div className="flex flex-1 flex-col justify-around gap-4">
-                        {slots.map((slot) => (
-                          <div
-                            key={slot.id}
-                            className="surface-panel-gold rounded-sm p-4"
-                          >
-                            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-data text-[#D4AF37]">
-                              <span>{slot.matchLabel} · 30 PTS</span>
-                              <span>
-                                {slot.date ? slot.date : 'Schedule Pending'}
-                              </span>
-                            </div>
+                        {slots.map((slot) => {
+                          const isCompleted = isCompletedMatchStatus(slot.status);
+                          const statusMeta = STATUS_STYLES[slot.status];
+                          return (
+                            <div
+                              key={slot.id}
+                              className="surface-panel-gold rounded-sm p-4"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-data text-[#D4AF37]">
+                                <span>{slot.matchLabel} · 30 PTS</span>
+                                <div className="flex items-center gap-2">
+                                  <span>
+                                    {slot.date ? slot.date : 'Schedule Pending'}
+                                  </span>
+                                  {isCompleted && (
+                                    <span
+                                      className={`inline-flex items-center rounded-sm border px-1.5 py-0.5 text-[10px] font-sans tracking-wide ${statusMeta.className}`}
+                                    >
+                                      {statusMeta.label}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
 
-                            <div className="mt-3 space-y-2">
-                              <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-2 text-sm">
-                                <span className="font-medium leading-snug text-white break-words">
-                                  {slot.pair1Name}
-                                </span>
-                                <span className="shrink-0 font-mono-data text-xs text-[#A1A1A1] tabular-nums">
-                                  {slot.pair1Score ?? '—'}
+                              <div className="mt-3 space-y-2">
+                                <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-2 text-sm">
+                                  <span
+                                    className={`leading-snug break-words ${
+                                      slot.winnerSlot === 1
+                                        ? 'font-semibold text-[#F5D77A]'
+                                        : isCompleted
+                                          ? 'font-medium text-white/75'
+                                          : 'font-medium text-white'
+                                    }`}
+                                  >
+                                    {slot.pair1Name}
+                                  </span>
+                                  <span
+                                    className={`shrink-0 font-mono-data text-xs tabular-nums ${
+                                      slot.winnerSlot === 1
+                                        ? 'font-bold text-[#F5D77A]'
+                                        : 'text-[#A1A1A1]'
+                                    }`}
+                                  >
+                                    {slot.pair1Score ?? '—'}
+                                  </span>
+                                </div>
+                                <div className="flex items-start justify-between gap-3 text-sm">
+                                  <span
+                                    className={`leading-snug break-words ${
+                                      slot.winnerSlot === 2
+                                        ? 'font-semibold text-[#F5D77A]'
+                                        : isCompleted
+                                          ? 'font-medium text-white/75'
+                                          : 'font-medium text-white'
+                                    }`}
+                                  >
+                                    {slot.pair2Name}
+                                  </span>
+                                  <span
+                                    className={`shrink-0 font-mono-data text-xs tabular-nums ${
+                                      slot.winnerSlot === 2
+                                        ? 'font-bold text-[#F5D77A]'
+                                        : 'text-[#A1A1A1]'
+                                    }`}
+                                  >
+                                    {slot.pair2Score ?? '—'}
+                                  </span>
+                                </div>
+                              </div>
+
+                              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#A1A1A1]">
+                                <span>{slot.court ?? 'Court TBD (Courts 3–5)'}</span>
+                                <span>
+                                  {slot.pair1Label} vs {slot.pair2Label}
                                 </span>
                               </div>
-                              <div className="flex items-start justify-between gap-3 text-sm">
-                                <span className="font-medium leading-snug text-white break-words">
-                                  {slot.pair2Name}
-                                </span>
-                                <span className="shrink-0 font-mono-data text-xs text-[#A1A1A1] tabular-nums">
-                                  {slot.pair2Score ?? '—'}
-                                </span>
-                              </div>
                             </div>
-
-                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#A1A1A1]">
-                              <span>{slot.court ?? 'Court TBD (Courts 3–5)'}</span>
-                              <span>
-                                {slot.pair1Label} vs {slot.pair2Label}
-                              </span>
-                            </div>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     </div>
                   );
@@ -1487,7 +1656,7 @@ export function FixturesResultsPage() {
             </div>
 
             <p className="mt-4 text-xs text-[#A1A1A1]">
-              Knockout matchups, times, and courts (Courts 3–5) will be confirmed once group-stage qualification finishes. Finals take place on 13 December 2026, followed by the Relay Tournament.
+              Knockout matches are played to 30 points across Courts 3–5. Finals take place on 13 December 2026, followed by the Relay Tournament.
             </p>
           </section>
         )}
@@ -1558,10 +1727,15 @@ export function FixturesResultsPage() {
                     <div key={fixture.id} className="surface-panel rounded-sm p-4 sm:p-5">
                       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-[#A1A1A1] border-b border-white/8 pb-3">
                         <span className={`font-mono-data font-semibold ${cat.textClass}`}>
-                          {cat.name} · Group {fixture.groupId}
+                          {cat.name} ·{' '}
+                          {fixture.groupId
+                            ? `Group ${fixture.groupId}`
+                            : fixture.knockoutMatchLabel
+                              ? `${fixture.stageLabel} (${fixture.knockoutMatchLabel})`
+                              : fixture.stageLabel}
                         </span>
                         <span className="font-mono-data">
-                          {fixture.date} · {fixture.court}
+                          {fixture.date} · {fixture.court ?? 'Court TBD'}
                         </span>
                       </div>
 

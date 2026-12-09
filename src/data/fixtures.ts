@@ -2,6 +2,7 @@ import type {
   CategoryId,
   FixtureMatch,
   GroupId,
+  KnockoutRoundName,
   MatchStatus,
   OfficialCourt,
 } from '../types/tournament';
@@ -15,9 +16,13 @@ interface RawFixtureSpec {
   date: string;
   isoDate: string;
   day: string;
-  court: OfficialCourt;
+  court?: OfficialCourt;
   categoryId: CategoryId;
-  groupId: GroupId;
+  groupId?: GroupId;
+  stage?: 'group' | 'knockout';
+  knockoutRound?: KnockoutRoundName;
+  knockoutSlotId?: string;
+  knockoutMatchLabel?: string;
   pair1Id: string;
   pair2Id: string;
   pair1DisplayName?: string;
@@ -107,10 +112,16 @@ const RAW_OFFICIAL_FIXTURES: RawFixtureSpec[] = [
   { date: '08-Dec-2026', isoDate: '2026-12-08', day: 'Tuesday', court: 'Court 4', categoryId: 'yellow', groupId: 'B', pair1Id: 'Y02', pair2Id: 'Y04', status: 'Walkover', score: '0 – 21 (WO)', winner: 'Vicky / Abishek' },
 
   // 08-Dec-2026 (Tuesday) — 4 matches
-  { date: '08-Dec-2026', isoDate: '2026-12-08', day: 'Tuesday', court: 'Court 5', categoryId: 'orange', groupId: 'B', pair1Id: 'O02', pair2Id: 'O06', status: 'To Be Played' },
+  { date: '09-Dec-2026', isoDate: '2026-12-09', day: 'Wednesday', court: 'Court 5', categoryId: 'orange', groupId: 'B', pair1Id: 'O02', pair2Id: 'O06', status: 'Played', score: '17 – 21', winner: 'Vinod / Gautham' },
   { date: '08-Dec-2026', isoDate: '2026-12-08', day: 'Tuesday', court: 'Court 4', categoryId: 'orange', groupId: 'A', pair1Id: 'O05', pair2Id: 'O13', status: 'Played', score: '18 – 21', winner: 'Younus / Ajith TS' },
   { date: '07-Dec-2026', isoDate: '2026-12-07', day: 'Monday', court: 'Court 3', categoryId: 'blue', groupId: 'B', pair1Id: 'B02', pair2Id: 'B04', status: 'Played', score: '17 – 21', winner: 'Jinil / Harijith' },
   { date: '07-Dec-2026', isoDate: '2026-12-07', day: 'Monday', court: 'Court 5', categoryId: 'orange', groupId: 'C', pair1Id: 'O11', pair2Id: 'O15', status: 'Played', score: '21 – 17', winner: 'Deepesh / Dinesh' },
+
+  // Orange Category — Quarter-finals (30 points per game)
+  { date: '09-Dec-2026', isoDate: '2026-12-09', day: 'Wednesday', categoryId: 'orange', stage: 'knockout', knockoutRound: 'Quarter-finals', knockoutSlotId: 'or-qf-1', knockoutMatchLabel: 'QF 1', pair1Id: 'O13', pair2Id: 'O10', status: 'Played', score: '30 – 21', winner: 'Younus / Ajith TS' },
+  { date: '09-Dec-2026', isoDate: '2026-12-09', day: 'Wednesday', categoryId: 'orange', stage: 'knockout', knockoutRound: 'Quarter-finals', knockoutSlotId: 'or-qf-2', knockoutMatchLabel: 'QF 2', pair1Id: 'O07', pair2Id: 'O16', status: 'Played', score: '30 – 25', winner: 'Ajas / Akash' },
+  { date: '09-Dec-2026', isoDate: '2026-12-09', day: 'Wednesday', categoryId: 'orange', stage: 'knockout', knockoutRound: 'Quarter-finals', knockoutSlotId: 'or-qf-3', knockoutMatchLabel: 'QF 3', pair1Id: 'O06', pair2Id: 'O17', status: 'Played', score: '20 – 30', winner: 'Alex / Sinoy' },
+  { date: '10-Dec-2026', isoDate: '2026-12-10', day: 'Thursday', categoryId: 'orange', stage: 'knockout', knockoutRound: 'Quarter-finals', knockoutSlotId: 'or-qf-4', knockoutMatchLabel: 'QF 4', pair1Id: 'O08', pair2Id: 'O03', status: 'To Be Played' },
 ];
 
 export const OFFICIAL_FIXTURES: FixtureMatch[] = RAW_OFFICIAL_FIXTURES.map((spec, index) => {
@@ -119,10 +130,11 @@ export const OFFICIAL_FIXTURES: FixtureMatch[] = RAW_OFFICIAL_FIXTURES.map((spec
   const pair1Name = spec.pair1DisplayName ?? pair1?.displayName ?? spec.pair1Id;
   const pair2Name = spec.pair2DisplayName ?? pair2?.displayName ?? spec.pair2Id;
   const orderNumber = index + 1;
+  const stage = spec.stage ?? 'group';
 
   return {
     id: `fix-${String(orderNumber).padStart(2, '0')}`,
-    matchNumber: `M${String(orderNumber).padStart(2, '0')}`,
+    matchNumber: spec.knockoutMatchLabel ?? `M${String(orderNumber).padStart(2, '0')}`,
     scheduleOrder: orderNumber,
     date: spec.date,
     isoDate: spec.isoDate,
@@ -130,8 +142,11 @@ export const OFFICIAL_FIXTURES: FixtureMatch[] = RAW_OFFICIAL_FIXTURES.map((spec
     court: spec.court,
     categoryId: spec.categoryId,
     groupId: spec.groupId,
-    stage: 'group',
-    stageLabel: 'Group Stage',
+    stage,
+    stageLabel: spec.knockoutRound ?? 'Group Stage',
+    knockoutRound: spec.knockoutRound,
+    knockoutSlotId: spec.knockoutSlotId,
+    knockoutMatchLabel: spec.knockoutMatchLabel,
     match: `${pair1Name} vs ${pair2Name}`,
     pair1Id: spec.pair1Id,
     pair2Id: spec.pair2Id,

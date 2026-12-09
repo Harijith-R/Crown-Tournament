@@ -109,12 +109,14 @@ export interface FixtureMatch {
   date: string;
   isoDate: string;
   day: string;
-  court: OfficialCourt;
+  court?: OfficialCourt;
   categoryId: CategoryId;
-  groupId: GroupId;
+  groupId?: GroupId;
   stage: 'group' | 'knockout';
   stageLabel: 'Group Stage' | KnockoutRoundName;
   knockoutRound?: KnockoutRoundName;
+  knockoutSlotId?: string;
+  knockoutMatchLabel?: string;
   match: string;
   pair1Id: string;
   pair2Id: string;
@@ -161,6 +163,7 @@ export interface KnockoutSlot {
   pair1Score?: number;
   pair2Score?: number;
   winnerName?: string;
+  winnerSlot?: 1 | 2;
   status: MatchStatus;
   court?: OfficialCourt;
   date?: string;

@@ -267,6 +267,47 @@ export function generateKnockoutParticipants(
     }
   }
 
+  const pairLookup = new Map(pairs.map((p) => [p.id, p]));
+  const resultMap = new Map(results.map((r) => [r.fixtureId, r]));
+  const knockoutFixtureBySlot = new Map<string, FixtureMatch>();
+  for (const fixture of fixtures) {
+    if (
+      fixture.categoryId === category.id &&
+      fixture.stage === 'knockout' &&
+      fixture.knockoutSlotId
+    ) {
+      knockoutFixtureBySlot.set(fixture.knockoutSlotId, fixture);
+    }
+  }
+
+  const applyKnockoutFixture = (slot: KnockoutSlot): KnockoutSlot => {
+    const fixture = knockoutFixtureBySlot.get(slot.id);
+    if (!fixture) return slot;
+
+    const res = resultMap.get(fixture.id);
+    const winnerId = determineMatchWinner(fixture, res);
+    const winnerName = winnerId
+      ? pairLookup.get(winnerId)?.displayName ?? fixture.winner
+      : undefined;
+    const winnerSlot: 1 | 2 | undefined =
+      winnerId === fixture.pair1Id
+        ? 1
+        : winnerId === fixture.pair2Id
+          ? 2
+          : undefined;
+
+    return {
+      ...slot,
+      date: fixture.date || slot.date,
+      court: fixture.court ?? slot.court,
+      status: fixture.status,
+      pair1Score: res?.pair1Score,
+      pair2Score: res?.pair2Score,
+      winnerName,
+      winnerSlot,
+    };
+  };
+
   const getSeedDisplay = (groupId: GroupId, posIndex: number): string => {
     const table = standingsByGroup[groupId];
     if (!hasAnyCompletedResults || !table || !table[posIndex]) {
@@ -276,85 +317,91 @@ export function generateKnockoutParticipants(
   };
 
   if (category.id === 'orange') {
-    const qf: KnockoutSlot[] = [
-      {
-        id: 'or-qf-1',
-        round: 'Quarter-finals',
-        matchLabel: 'QF 1',
-        pair1Label: 'Group A Winner',
-        pair2Label: 'Group B Runner-up',
-        pair1Name: getSeedDisplay('A', 0),
-        pair2Name: getSeedDisplay('B', 1),
-        status: 'To Be Played',
-      },
-      {
-        id: 'or-qf-2',
-        round: 'Quarter-finals',
-        matchLabel: 'QF 2',
-        pair1Label: 'Group C Winner',
-        pair2Label: 'Group D Runner-up',
-        pair1Name: getSeedDisplay('C', 0),
-        pair2Name: getSeedDisplay('D', 1),
-        status: 'To Be Played',
-      },
-      {
-        id: 'or-qf-3',
-        round: 'Quarter-finals',
-        matchLabel: 'QF 3',
-        pair1Label: 'Group B Winner',
-        pair2Label: 'Group A Runner-up',
-        pair1Name: getSeedDisplay('B', 0),
-        pair2Name: getSeedDisplay('A', 1),
-        status: 'To Be Played',
-      },
-      {
-        id: 'or-qf-4',
-        round: 'Quarter-finals',
-        matchLabel: 'QF 4',
-        pair1Label: 'Group D Winner',
-        pair2Label: 'Group C Runner-up',
-        pair1Name: getSeedDisplay('D', 0),
-        pair2Name: getSeedDisplay('C', 1),
-        status: 'To Be Played',
-      },
-    ];
+    const qf: KnockoutSlot[] = (
+      [
+        {
+          id: 'or-qf-1',
+          round: 'Quarter-finals',
+          matchLabel: 'QF 1',
+          pair1Label: 'Group A Winner',
+          pair2Label: 'Group B Runner-up',
+          pair1Name: getSeedDisplay('A', 0),
+          pair2Name: getSeedDisplay('B', 1),
+          status: 'To Be Played',
+        },
+        {
+          id: 'or-qf-2',
+          round: 'Quarter-finals',
+          matchLabel: 'QF 2',
+          pair1Label: 'Group C Winner',
+          pair2Label: 'Group D Runner-up',
+          pair1Name: getSeedDisplay('C', 0),
+          pair2Name: getSeedDisplay('D', 1),
+          status: 'To Be Played',
+        },
+        {
+          id: 'or-qf-3',
+          round: 'Quarter-finals',
+          matchLabel: 'QF 3',
+          pair1Label: 'Group B Winner',
+          pair2Label: 'Group A Runner-up',
+          pair1Name: getSeedDisplay('B', 0),
+          pair2Name: getSeedDisplay('A', 1),
+          status: 'To Be Played',
+        },
+        {
+          id: 'or-qf-4',
+          round: 'Quarter-finals',
+          matchLabel: 'QF 4',
+          pair1Label: 'Group D Winner',
+          pair2Label: 'Group C Runner-up',
+          pair1Name: getSeedDisplay('D', 0),
+          pair2Name: getSeedDisplay('C', 1),
+          status: 'To Be Played',
+        },
+      ] as KnockoutSlot[]
+    ).map(applyKnockoutFixture);
 
-    const sf: KnockoutSlot[] = [
-      {
-        id: 'or-sf-1',
-        round: 'Semifinals',
-        matchLabel: 'SF 1',
-        pair1Label: 'Winner QF 1',
-        pair2Label: 'Winner QF 2',
-        pair1Name: 'Winner QF 1',
-        pair2Name: 'Winner QF 2',
-        status: 'To Be Played',
-      },
-      {
-        id: 'or-sf-2',
-        round: 'Semifinals',
-        matchLabel: 'SF 2',
-        pair1Label: 'Winner QF 3',
-        pair2Label: 'Winner QF 4',
-        pair1Name: 'Winner QF 3',
-        pair2Name: 'Winner QF 4',
-        status: 'To Be Played',
-      },
-    ];
+    const sf: KnockoutSlot[] = (
+      [
+        {
+          id: 'or-sf-1',
+          round: 'Semifinals',
+          matchLabel: 'SF 1',
+          pair1Label: 'Winner QF 1',
+          pair2Label: 'Winner QF 2',
+          pair1Name: qf[0].winnerName ?? 'Winner QF 1',
+          pair2Name: qf[1].winnerName ?? 'Winner QF 2',
+          status: 'To Be Played',
+        },
+        {
+          id: 'or-sf-2',
+          round: 'Semifinals',
+          matchLabel: 'SF 2',
+          pair1Label: 'Winner QF 3',
+          pair2Label: 'Winner QF 4',
+          pair1Name: qf[2].winnerName ?? 'Winner QF 3',
+          pair2Name: qf[3].winnerName ?? 'Winner QF 4',
+          status: 'To Be Played',
+        },
+      ] as KnockoutSlot[]
+    ).map(applyKnockoutFixture);
 
-    const finalRound: KnockoutSlot[] = [
-      {
-        id: 'or-final',
-        round: 'Final',
-        matchLabel: 'ORANGE FINAL',
-        pair1Label: 'Winner SF 1',
-        pair2Label: 'Winner SF 2',
-        pair1Name: 'Winner SF 1',
-        pair2Name: 'Winner SF 2',
-        status: 'To Be Played',
-        date: '13-Dec-2026',
-      },
-    ];
+    const finalRound: KnockoutSlot[] = (
+      [
+        {
+          id: 'or-final',
+          round: 'Final',
+          matchLabel: 'ORANGE FINAL',
+          pair1Label: 'Winner SF 1',
+          pair2Label: 'Winner SF 2',
+          pair1Name: sf[0].winnerName ?? 'Winner SF 1',
+          pair2Name: sf[1].winnerName ?? 'Winner SF 2',
+          status: 'To Be Played',
+          date: '13-Dec-2026',
+        },
+      ] as KnockoutSlot[]
+    ).map(applyKnockoutFixture);
 
     return {
       'Quarter-finals': qf,
@@ -364,42 +411,46 @@ export function generateKnockoutParticipants(
   }
 
   // Blue and Yellow (2 groups -> Semifinals -> Final)
-  const sf: KnockoutSlot[] = [
-    {
-      id: `${category.id}-sf-1`,
-      round: 'Semifinals',
-      matchLabel: 'SF 1',
-      pair1Label: 'Group A Winner',
-      pair2Label: 'Group B Runner-up',
-      pair1Name: getSeedDisplay('A', 0),
-      pair2Name: getSeedDisplay('B', 1),
-      status: 'To Be Played',
-    },
-    {
-      id: `${category.id}-sf-2`,
-      round: 'Semifinals',
-      matchLabel: 'SF 2',
-      pair1Label: 'Group B Winner',
-      pair2Label: 'Group A Runner-up',
-      pair1Name: getSeedDisplay('B', 0),
-      pair2Name: getSeedDisplay('A', 1),
-      status: 'To Be Played',
-    },
-  ];
+  const sf: KnockoutSlot[] = (
+    [
+      {
+        id: `${category.id}-sf-1`,
+        round: 'Semifinals',
+        matchLabel: 'SF 1',
+        pair1Label: 'Group A Winner',
+        pair2Label: 'Group B Runner-up',
+        pair1Name: getSeedDisplay('A', 0),
+        pair2Name: getSeedDisplay('B', 1),
+        status: 'To Be Played',
+      },
+      {
+        id: `${category.id}-sf-2`,
+        round: 'Semifinals',
+        matchLabel: 'SF 2',
+        pair1Label: 'Group B Winner',
+        pair2Label: 'Group A Runner-up',
+        pair1Name: getSeedDisplay('B', 0),
+        pair2Name: getSeedDisplay('A', 1),
+        status: 'To Be Played',
+      },
+    ] as KnockoutSlot[]
+  ).map(applyKnockoutFixture);
 
-  const finalRound: KnockoutSlot[] = [
-    {
-      id: `${category.id}-final`,
-      round: 'Final',
-      matchLabel: `${category.name} FINAL`,
-      pair1Label: 'Winner SF 1',
-      pair2Label: 'Winner SF 2',
-      pair1Name: 'Winner SF 1',
-      pair2Name: 'Winner SF 2',
-      status: 'To Be Played',
-      date: '13-Dec-2026',
-    },
-  ];
+  const finalRound: KnockoutSlot[] = (
+    [
+      {
+        id: `${category.id}-final`,
+        round: 'Final',
+        matchLabel: `${category.name} FINAL`,
+        pair1Label: 'Winner SF 1',
+        pair2Label: 'Winner SF 2',
+        pair1Name: sf[0].winnerName ?? 'Winner SF 1',
+        pair2Name: sf[1].winnerName ?? 'Winner SF 2',
+        status: 'To Be Played',
+        date: '13-Dec-2026',
+      },
+    ] as KnockoutSlot[]
+  ).map(applyKnockoutFixture);
 
   return {
     Semifinals: sf,

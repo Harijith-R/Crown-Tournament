@@ -1,5 +1,12 @@
 import { Component, lazy, Suspense, type ReactNode } from 'react';
-import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import {
+  HashRouter,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+  useParams,
+} from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -35,6 +42,22 @@ class CanvasErrorBoundary extends Component<
   }
 }
 
+function KnockoutBracketRedirect() {
+  const { category } = useParams<{ category?: string }>();
+  const normalized = category?.toLowerCase();
+  const targetCategory =
+    normalized === 'blue' || normalized === 'orange' || normalized === 'yellow'
+      ? normalized
+      : 'blue';
+
+  return (
+    <Navigate
+      to={`/fixtures-results?view=brackets&category=${targetCategory}`}
+      replace
+    />
+  );
+}
+
 function AnimatedRoutes() {
   const location = useLocation();
 
@@ -51,6 +74,8 @@ function AnimatedRoutes() {
         <Routes location={location}>
           <Route path="/" element={<HomePage />} />
           <Route path="/fixtures-results" element={<FixturesResultsPage />} />
+          <Route path="/knockouts" element={<KnockoutBracketRedirect />} />
+          <Route path="/knockouts/:category" element={<KnockoutBracketRedirect />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </motion.main>
