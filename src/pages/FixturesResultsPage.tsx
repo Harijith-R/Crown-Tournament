@@ -1357,6 +1357,11 @@ export function FixturesResultsPage() {
                               QUALIFIER
                             </span>
                           )}
+                          {row.knockoutWithdrawn && (
+                            <span className="ml-2 text-[10px] font-semibold tracking-wider text-rose-300">
+                              WITHDRAWN (KO)
+                            </span>
+                          )}
                         </td>
                         <td className="px-4 py-3.5 font-medium text-white whitespace-nowrap">
                           <span className="mr-2 font-mono-data text-xs font-semibold text-[#F5D77A]">
@@ -1398,6 +1403,11 @@ export function FixturesResultsPage() {
                   Tie-breaker: Total Points Scored only
                 </span>
               </div>
+              {currentGroupStandings.some((row) => row.knockoutWithdrawn) && (
+                <div className="border-t border-rose-400/20 bg-rose-500/[0.06] px-4 py-2.5 text-xs text-rose-200">
+                  Note: Pramod / Vishnu (B2) withdrew from the Semifinals &amp; Finals due to unavailability; Jinil / Harijith (B3) advance to Blue SF 1.
+                </div>
+              )}
             </div>
 
             {/* Mobile Vertically Stacked Standings Cards (table column headers hidden below 768px) */}
@@ -1425,6 +1435,11 @@ export function FixturesResultsPage() {
                         {row.qualified && (
                           <span className="text-[10px] font-semibold tracking-wider text-[#F5D77A]">
                             QUALIFIER
+                          </span>
+                        )}
+                        {row.knockoutWithdrawn && (
+                          <span className="text-[10px] font-semibold tracking-wider text-rose-300">
+                            WITHDRAWN (KO)
                           </span>
                         )}
                       </div>
@@ -1658,6 +1673,11 @@ export function FixturesResultsPage() {
             <p className="mt-4 text-xs text-[#A1A1A1]">
               Knockout matches are played to 30 points across Courts 3–5. Finals take place on 13 December 2026, followed by the Relay Tournament.
             </p>
+            {activeSpecificConfig.id === 'blue' && (
+              <p className="mt-2 text-xs text-rose-200/90">
+                Note: Pramod / Vishnu (B2) withdrew from the Semifinals &amp; Finals due to unavailability; Jinil / Harijith (B3) advance to Blue SF 1.
+              </p>
+            )}
           </section>
         )}
 

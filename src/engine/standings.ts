@@ -14,12 +14,24 @@ import type {
 } from '../types/tournament';
 import { SCHEDULE_CAPACITY_CONFIG, STAGE_SCORING_CONFIG } from '../data/tournament';
 
+export const KNOCKOUT_WITHDRAWN_PAIR_IDS = new Set<string>(['B06']);
+
 export function isCompletedMatchStatus(status: MatchStatus): boolean {
   return status === 'Played' || status === 'Walkover' || status === 'Withdrawn';
 }
 
+function getFixtureStageRank(fixture: FixtureMatch): number {
+  if (fixture.stage === 'group') return 0;
+  if (fixture.knockoutRound === 'Quarter-finals') return 1;
+  if (fixture.knockoutRound === 'Semifinals') return 2;
+  if (fixture.knockoutRound === 'Final') return 3;
+  return 4;
+}
+
 export function sortFixturesChronologically(fixtures: FixtureMatch[]): FixtureMatch[] {
   return [...fixtures].sort((a, b) => {
+    const stageCompare = getFixtureStageRank(a) - getFixtureStageRank(b);
+    if (stageCompare !== 0) return stageCompare;
     const dateCompare = a.isoDate.localeCompare(b.isoDate);
     if (dateCompare !== 0) return dateCompare;
     return a.scheduleOrder - b.scheduleOrder;
@@ -213,28 +225,42 @@ export function calculateGroupStandings(
     });
   }
 
-  return ordered.map((row, index) => ({
-    position: index + 1,
-    pairId: row.pair.id,
-    pairCode: row.pair.pairCode,
-    pairName: row.pair.displayName,
-    played: row.played,
-    won: row.won,
-    lost: row.lost,
-    pointsFor: row.pointsFor,
-    pointsAgainst: row.pointsAgainst,
-    difference: row.difference,
-    tablePoints: row.tablePoints,
-    qualified: row.played > 0 && index < qualifiersCount,
-    tieBreakerApplied: row.tieBreakerApplied,
-  }));
+  let eligibleQualifiersAssigned = 0;
+
+  return ordered.map((row, index) => {
+    const knockoutWithdrawn = KNOCKOUT_WITHDRAWN_PAIR_IDS.has(row.pair.id);
+    const qualified =
+      !knockoutWithdrawn &&
+      row.played > 0 &&
+      eligibleQualifiersAssigned < qualifiersCount;
+    if (qualified) {
+      eligibleQualifiersAssigned += 1;
+    }
+
+    return {
+      position: index + 1,
+      pairId: row.pair.id,
+      pairCode: row.pair.pairCode,
+      pairName: row.pair.displayName,
+      played: row.played,
+      won: row.won,
+      lost: row.lost,
+      pointsFor: row.pointsFor,
+      pointsAgainst: row.pointsAgainst,
+      difference: row.difference,
+      tablePoints: row.tablePoints,
+      qualified,
+      knockoutWithdrawn: knockoutWithdrawn || undefined,
+      tieBreakerApplied: row.tieBreakerApplied,
+    };
+  });
 }
 
 export function identifyQualifyingPairs(
   standings: StandingRow[],
   qualifiersPerGroup = 2
 ): StandingRow[] {
-  return standings.slice(0, qualifiersPerGroup);
+  return standings.filter((row) => row.qualified).slice(0, qualifiersPerGroup);
 }
 
 /**
@@ -308,12 +334,32 @@ export function generateKnockoutParticipants(
     };
   };
 
-  const getSeedDisplay = (groupId: GroupId, posIndex: number): string => {
+  const getEligibleSeed = (groupId: GroupId, posIndex: number): StandingRow | null => {
     const table = standingsByGroup[groupId];
-    if (!hasAnyCompletedResults || !table || !table[posIndex]) {
+    if (!hasAnyCompletedResults || !table) return null;
+    const eligible = table.filter((row) => !row.knockoutWithdrawn);
+    return eligible[posIndex] ?? null;
+  };
+
+  const getSeedDisplay = (groupId: GroupId, posIndex: number): string => {
+    const entry = getEligibleSeed(groupId, posIndex);
+    if (!entry) {
       return `Group ${groupId} #${posIndex + 1}`;
     }
-    return `${table[posIndex].pairName} (${groupId}${posIndex + 1})`;
+    return entry.pairName;
+  };
+
+  const getSeedLabel = (
+    groupId: GroupId,
+    posIndex: number,
+    defaultLabel: string
+  ): string => {
+    const entry = getEligibleSeed(groupId, posIndex);
+    if (!entry || entry.position === posIndex + 1) {
+      return defaultLabel;
+    }
+    const ordinal = entry.position === 3 ? '3rd' : `#${entry.position}`;
+    return `Group ${groupId} ${ordinal} (${groupId}${posIndex + 1} Withdrawn)`;
   };
 
   if (category.id === 'orange') {
@@ -323,8 +369,8 @@ export function generateKnockoutParticipants(
           id: 'or-qf-1',
           round: 'Quarter-finals',
           matchLabel: 'QF 1',
-          pair1Label: 'Group A Winner',
-          pair2Label: 'Group B Runner-up',
+          pair1Label: getSeedLabel('A', 0, 'Group A Winner'),
+          pair2Label: getSeedLabel('B', 1, 'Group B Runner-up'),
           pair1Name: getSeedDisplay('A', 0),
           pair2Name: getSeedDisplay('B', 1),
           status: 'To Be Played',
@@ -333,8 +379,8 @@ export function generateKnockoutParticipants(
           id: 'or-qf-2',
           round: 'Quarter-finals',
           matchLabel: 'QF 2',
-          pair1Label: 'Group C Winner',
-          pair2Label: 'Group D Runner-up',
+          pair1Label: getSeedLabel('C', 0, 'Group C Winner'),
+          pair2Label: getSeedLabel('D', 1, 'Group D Runner-up'),
           pair1Name: getSeedDisplay('C', 0),
           pair2Name: getSeedDisplay('D', 1),
           status: 'To Be Played',
@@ -343,8 +389,8 @@ export function generateKnockoutParticipants(
           id: 'or-qf-3',
           round: 'Quarter-finals',
           matchLabel: 'QF 3',
-          pair1Label: 'Group B Winner',
-          pair2Label: 'Group A Runner-up',
+          pair1Label: getSeedLabel('B', 0, 'Group B Winner'),
+          pair2Label: getSeedLabel('A', 1, 'Group A Runner-up'),
           pair1Name: getSeedDisplay('B', 0),
           pair2Name: getSeedDisplay('A', 1),
           status: 'To Be Played',
@@ -353,8 +399,8 @@ export function generateKnockoutParticipants(
           id: 'or-qf-4',
           round: 'Quarter-finals',
           matchLabel: 'QF 4',
-          pair1Label: 'Group D Winner',
-          pair2Label: 'Group C Runner-up',
+          pair1Label: getSeedLabel('D', 0, 'Group D Winner'),
+          pair2Label: getSeedLabel('C', 1, 'Group C Runner-up'),
           pair1Name: getSeedDisplay('D', 0),
           pair2Name: getSeedDisplay('C', 1),
           status: 'To Be Played',
@@ -417,8 +463,8 @@ export function generateKnockoutParticipants(
         id: `${category.id}-sf-1`,
         round: 'Semifinals',
         matchLabel: 'SF 1',
-        pair1Label: 'Group A Winner',
-        pair2Label: 'Group B Runner-up',
+        pair1Label: getSeedLabel('A', 0, 'Group A Winner'),
+        pair2Label: getSeedLabel('B', 1, 'Group B Runner-up'),
         pair1Name: getSeedDisplay('A', 0),
         pair2Name: getSeedDisplay('B', 1),
         status: 'To Be Played',
@@ -427,8 +473,8 @@ export function generateKnockoutParticipants(
         id: `${category.id}-sf-2`,
         round: 'Semifinals',
         matchLabel: 'SF 2',
-        pair1Label: 'Group B Winner',
-        pair2Label: 'Group A Runner-up',
+        pair1Label: getSeedLabel('B', 0, 'Group B Winner'),
+        pair2Label: getSeedLabel('A', 1, 'Group A Runner-up'),
         pair1Name: getSeedDisplay('B', 0),
         pair2Name: getSeedDisplay('A', 1),
         status: 'To Be Played',

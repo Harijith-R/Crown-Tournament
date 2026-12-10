@@ -149,6 +149,7 @@ export interface StandingRow {
   difference: number;
   tablePoints: number;
   qualified: boolean;
+  knockoutWithdrawn?: boolean;
   tieBreakerApplied?: 'total-points' | null;
 }
 

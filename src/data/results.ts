@@ -4,7 +4,7 @@ import type { MatchResult } from '../types/tournament';
  * Global Last Updated timestamp for official match results and standings (IST, UTC+05:30).
  * Update this timestamp in the same Git commit whenever scorecard or standings-affecting data changes.
  */
-export const RESULTS_LAST_UPDATED_ISO = '2026-12-09T10:00:57+05:30';
+export const RESULTS_LAST_UPDATED_ISO = '2026-12-10T12:58:16+05:30';
 
 /**
  * Formats an ISO timestamp deterministically in Indian Standard Time (IST):
@@ -457,5 +457,19 @@ export const OFFICIAL_RESULTS: MatchResult[] = [
     pair1Score: 20,
     pair2Score: 30,
     winnerPairId: 'O17',
+  },
+  // 10-Dec-2026 (Thursday) — Blue Group A: Rajiv / Nibin def. Denny / Suchith (21–11)
+  {
+    fixtureId: 'fix-30',
+    pair1Score: 11,
+    pair2Score: 21,
+    winnerPairId: 'B07',
+  },
+  // 10-Dec-2026 (Thursday) — Orange Quarter-final 4: Rajesh / Santosh def. Ajith Mathew / Balu (30–18)
+  {
+    fixtureId: 'fix-60',
+    pair1Score: 30,
+    pair2Score: 18,
+    winnerPairId: 'O08',
   },
 ];

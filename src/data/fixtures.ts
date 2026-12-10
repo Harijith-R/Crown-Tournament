@@ -81,7 +81,7 @@ const RAW_OFFICIAL_FIXTURES: RawFixtureSpec[] = [
 
   // 03-Dec-2026 (Thursday) — 4 scheduled slots (1 Played here + M19 & M46 played on 03-Dec, 3 To Be Played)
   { date: '08-Dec-2026', isoDate: '2026-12-08', day: 'Tuesday', court: 'Court 5', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y01', pair2Id: 'Y03', status: 'Played', score: '21 – 19', winner: 'Jibin Mathew / Upendra' },
-  { date: '03-Dec-2026', isoDate: '2026-12-03', day: 'Thursday', court: 'Court 3', categoryId: 'blue', groupId: 'A', pair1Id: 'B01', pair2Id: 'B07', status: 'To Be Played' },
+  { date: '10-Dec-2026', isoDate: '2026-12-10', day: 'Thursday', court: 'Court 3', categoryId: 'blue', groupId: 'A', pair1Id: 'B01', pair2Id: 'B07', status: 'Played', score: '11 – 21', winner: 'Rajiv / Nibin' },
   { date: '06-Dec-2026', isoDate: '2026-12-06', day: 'Sunday', court: 'Court 5', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y05', pair2Id: 'Y09', status: 'Walkover', score: '21 – 0 (WO)', winner: 'Jayan / Sam Jerry' },
   { date: '03-Dec-2026', isoDate: '2026-12-03', day: 'Thursday', court: 'Court 4', categoryId: 'yellow', groupId: 'A', pair1Id: 'Y05', pair2Id: 'Y07', status: 'Played', score: '6 – 21', winner: 'Jenson / Jolly' },
 
@@ -121,7 +121,15 @@ const RAW_OFFICIAL_FIXTURES: RawFixtureSpec[] = [
   { date: '09-Dec-2026', isoDate: '2026-12-09', day: 'Wednesday', categoryId: 'orange', stage: 'knockout', knockoutRound: 'Quarter-finals', knockoutSlotId: 'or-qf-1', knockoutMatchLabel: 'QF 1', pair1Id: 'O13', pair2Id: 'O10', status: 'Played', score: '30 – 21', winner: 'Younus / Ajith TS' },
   { date: '09-Dec-2026', isoDate: '2026-12-09', day: 'Wednesday', categoryId: 'orange', stage: 'knockout', knockoutRound: 'Quarter-finals', knockoutSlotId: 'or-qf-2', knockoutMatchLabel: 'QF 2', pair1Id: 'O07', pair2Id: 'O16', status: 'Played', score: '30 – 25', winner: 'Ajas / Akash' },
   { date: '09-Dec-2026', isoDate: '2026-12-09', day: 'Wednesday', categoryId: 'orange', stage: 'knockout', knockoutRound: 'Quarter-finals', knockoutSlotId: 'or-qf-3', knockoutMatchLabel: 'QF 3', pair1Id: 'O06', pair2Id: 'O17', status: 'Played', score: '20 – 30', winner: 'Alex / Sinoy' },
-  { date: '10-Dec-2026', isoDate: '2026-12-10', day: 'Thursday', categoryId: 'orange', stage: 'knockout', knockoutRound: 'Quarter-finals', knockoutSlotId: 'or-qf-4', knockoutMatchLabel: 'QF 4', pair1Id: 'O08', pair2Id: 'O03', status: 'To Be Played' },
+  { date: '10-Dec-2026', isoDate: '2026-12-10', day: 'Thursday', categoryId: 'orange', stage: 'knockout', knockoutRound: 'Quarter-finals', knockoutSlotId: 'or-qf-4', knockoutMatchLabel: 'QF 4', pair1Id: 'O08', pair2Id: 'O03', status: 'Played', score: '30 – 18', winner: 'Rajesh / Santosh' },
+
+  // Semifinals (30 points per game)
+  { date: '11-Dec-2026', isoDate: '2026-12-11', day: 'Friday', categoryId: 'yellow', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'yellow-sf-1', knockoutMatchLabel: 'SF 1', pair1Id: 'Y01', pair2Id: 'Y06', status: 'To Be Played' },
+  { date: '11-Dec-2026', isoDate: '2026-12-11', day: 'Friday', categoryId: 'yellow', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'yellow-sf-2', knockoutMatchLabel: 'SF 2', pair1Id: 'Y04', pair2Id: 'Y07', status: 'To Be Played' },
+  { date: '12-Dec-2026', isoDate: '2026-12-12', day: 'Saturday', categoryId: 'blue', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'blue-sf-1', knockoutMatchLabel: 'SF 1', pair1Id: 'B07', pair2Id: 'B04', status: 'To Be Played' },
+  { date: '12-Dec-2026', isoDate: '2026-12-12', day: 'Saturday', categoryId: 'blue', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'blue-sf-2', knockoutMatchLabel: 'SF 2', pair1Id: 'B02', pair2Id: 'B01', status: 'To Be Played' },
+  { date: '12-Dec-2026', isoDate: '2026-12-12', day: 'Saturday', categoryId: 'orange', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'or-sf-1', knockoutMatchLabel: 'SF 1', pair1Id: 'O13', pair2Id: 'O07', status: 'To Be Played' },
+  { date: '12-Dec-2026', isoDate: '2026-12-12', day: 'Saturday', categoryId: 'orange', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'or-sf-2', knockoutMatchLabel: 'SF 2', pair1Id: 'O17', pair2Id: 'O08', status: 'To Be Played' },
 ];
 
 export const OFFICIAL_FIXTURES: FixtureMatch[] = RAW_OFFICIAL_FIXTURES.map((spec, index) => {
