@@ -124,12 +124,15 @@ const RAW_OFFICIAL_FIXTURES: RawFixtureSpec[] = [
   { date: '10-Dec-2026', isoDate: '2026-12-10', day: 'Thursday', categoryId: 'orange', stage: 'knockout', knockoutRound: 'Quarter-finals', knockoutSlotId: 'or-qf-4', knockoutMatchLabel: 'QF 4', pair1Id: 'O08', pair2Id: 'O03', status: 'Played', score: '30 – 18', winner: 'Rajesh / Santosh' },
 
   // Semifinals (30 points per game)
-  { date: '11-Dec-2026', isoDate: '2026-12-11', day: 'Friday', categoryId: 'yellow', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'yellow-sf-1', knockoutMatchLabel: 'SF 1', pair1Id: 'Y01', pair2Id: 'Y06', status: 'To Be Played' },
-  { date: '11-Dec-2026', isoDate: '2026-12-11', day: 'Friday', categoryId: 'yellow', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'yellow-sf-2', knockoutMatchLabel: 'SF 2', pair1Id: 'Y04', pair2Id: 'Y07', status: 'To Be Played' },
+  { date: '11-Dec-2026', isoDate: '2026-12-11', day: 'Friday', categoryId: 'yellow', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'yellow-sf-1', knockoutMatchLabel: 'SF 1', pair1Id: 'Y01', pair2Id: 'Y06', status: 'Played', score: '26 – 30', winner: 'Vishnu Krishnan / Jeevan' },
+  { date: '11-Dec-2026', isoDate: '2026-12-11', day: 'Friday', categoryId: 'yellow', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'yellow-sf-2', knockoutMatchLabel: 'SF 2', pair1Id: 'Y04', pair2Id: 'Y07', status: 'Played', score: '20 – 30', winner: 'Jenson / Jolly' },
   { date: '12-Dec-2026', isoDate: '2026-12-12', day: 'Saturday', categoryId: 'blue', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'blue-sf-1', knockoutMatchLabel: 'SF 1', pair1Id: 'B07', pair2Id: 'B04', status: 'To Be Played' },
   { date: '12-Dec-2026', isoDate: '2026-12-12', day: 'Saturday', categoryId: 'blue', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'blue-sf-2', knockoutMatchLabel: 'SF 2', pair1Id: 'B02', pair2Id: 'B01', status: 'To Be Played' },
   { date: '12-Dec-2026', isoDate: '2026-12-12', day: 'Saturday', categoryId: 'orange', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'or-sf-1', knockoutMatchLabel: 'SF 1', pair1Id: 'O13', pair2Id: 'O07', status: 'To Be Played' },
   { date: '12-Dec-2026', isoDate: '2026-12-12', day: 'Saturday', categoryId: 'orange', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'or-sf-2', knockoutMatchLabel: 'SF 2', pair1Id: 'O17', pair2Id: 'O08', status: 'To Be Played' },
+
+  // Finals (30 points per game)
+  { date: '13-Dec-2026', isoDate: '2026-12-13', day: 'Sunday', categoryId: 'yellow', stage: 'knockout', knockoutRound: 'Final', knockoutSlotId: 'yellow-final', knockoutMatchLabel: 'FINAL', pair1Id: 'Y06', pair2Id: 'Y07', status: 'To Be Played' },
 ];
 
 export const OFFICIAL_FIXTURES: FixtureMatch[] = RAW_OFFICIAL_FIXTURES.map((spec, index) => {

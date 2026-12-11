@@ -4,7 +4,7 @@ import type { MatchResult } from '../types/tournament';
  * Global Last Updated timestamp for official match results and standings (IST, UTC+05:30).
  * Update this timestamp in the same Git commit whenever scorecard or standings-affecting data changes.
  */
-export const RESULTS_LAST_UPDATED_ISO = '2026-12-10T12:58:16+05:30';
+export const RESULTS_LAST_UPDATED_ISO = '2026-12-11T12:37:57+05:30';
 
 /**
  * Formats an ISO timestamp deterministically in Indian Standard Time (IST):
@@ -471,5 +471,19 @@ export const OFFICIAL_RESULTS: MatchResult[] = [
     pair1Score: 30,
     pair2Score: 18,
     winnerPairId: 'O08',
+  },
+  // 11-Dec-2026 (Friday) — Yellow Semifinal 1: Vishnu Krishnan / Jeevan def. Jibin Mathew / Upendra (30–26)
+  {
+    fixtureId: 'fix-61',
+    pair1Score: 26,
+    pair2Score: 30,
+    winnerPairId: 'Y06',
+  },
+  // 11-Dec-2026 (Friday) — Yellow Semifinal 2: Jenson / Jolly def. Vicky / Abishek (30–20)
+  {
+    fixtureId: 'fix-62',
+    pair1Score: 20,
+    pair2Score: 30,
+    winnerPairId: 'Y07',
   },
 ];
