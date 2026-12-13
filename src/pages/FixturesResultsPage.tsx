@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
   RotateCcw,
   Share2,
@@ -45,9 +46,10 @@ import type {
   OfficialCourt,
 } from '../types/tournament';
 import { ChampionsShowcase } from '../components/ChampionsShowcase';
+import { PodiumGallery } from '../components/PodiumGallery';
 import { sceneController } from '../scene/animationController';
 
-type DashboardSection = 'fixtures' | 'teams' | 'standings' | 'brackets' | 'results';
+type DashboardSection = 'brackets' | 'standings' | 'results' | 'teams';
 type CategoryFilter = 'ALL' | CategoryId;
 
 const ALL_GROUPS: GroupId[] = ['A', 'B', 'C', 'D'];
@@ -100,11 +102,10 @@ function isValidCategoryParam(value: string | null): value is CategoryId {
 
 function isValidViewParam(value: string | null): value is DashboardSection {
   return (
-    value === 'fixtures' ||
-    value === 'teams' ||
-    value === 'standings' ||
     value === 'brackets' ||
-    value === 'results'
+    value === 'standings' ||
+    value === 'results' ||
+    value === 'teams'
   );
 }
 
@@ -155,7 +156,7 @@ export function FixturesResultsPage() {
   const initialViewParam = searchParams.get('view');
   const initialView: DashboardSection = isValidViewParam(initialViewParam)
     ? initialViewParam
-    : 'fixtures';
+    : 'brackets';
 
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>(initialCategory);
   const [specificCategory, setSpecificCategory] = useState<CategoryId>(
@@ -167,6 +168,9 @@ export function FixturesResultsPage() {
   const [statusFilter, setStatusFilter] = useState<'ALL' | MatchStatus>('ALL');
   const [standingsGroup, setStandingsGroup] = useState<GroupId>('A');
   const [activeView, setActiveView] = useState<DashboardSection>(initialView);
+  const [allFixturesExpanded, setAllFixturesExpanded] = useState<boolean>(
+    initialViewParam === 'fixtures' || Boolean(searchParams.get('match'))
+  );
   const [copiedFixtureId, setCopiedFixtureId] = useState<string | null>(null);
   const [copiedBracketCategory, setCopiedBracketCategory] = useState<CategoryId | null>(null);
   const [toast, setToast] = useState<{
@@ -184,7 +188,7 @@ export function FixturesResultsPage() {
 
   useEffect(() => {
     sceneController.setRouteMode('fixtures');
-    if (!searchParams.get('match')) {
+    if (!searchParams.get('match') && searchParams.get('view') !== 'fixtures') {
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }
     return () => {
@@ -201,15 +205,24 @@ export function FixturesResultsPage() {
       setSpecificCategory(paramCat);
     }
     const paramView = searchParams.get('view');
+    if (paramView === 'fixtures') {
+      setAllFixturesExpanded(true);
+      const timer = window.setTimeout(() => {
+        document
+          .getElementById('all-fixtures-section')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 160);
+      return () => window.clearTimeout(timer);
+    }
     if (isValidViewParam(paramView) && !searchParams.get('match')) {
       setActiveView(paramView);
     }
   }, [searchParams]);
 
-  // When arriving via a shared match deep link (?match=fix-XX), ensure it is visible and scroll into view
+  // When arriving via a shared match deep link (?match=fix-XX), expand All Fixtures and scroll into view
   useEffect(() => {
     if (!highlightedFixture) return;
-    setActiveView('fixtures');
+    setAllFixturesExpanded(true);
     setSelectedCategory('ALL');
     setSelectedGroup('ALL');
     setSelectedDate('ALL');
@@ -322,13 +335,13 @@ export function FixturesResultsPage() {
     setActiveView(view);
     const next = new URLSearchParams(searchParams);
     next.delete('match');
-    if (view === 'fixtures') {
+    if (view === 'brackets') {
       next.delete('view');
+      if (!isValidCategoryParam(next.get('category'))) {
+        next.set('category', specificCategory);
+      }
     } else {
       next.set('view', view);
-    }
-    if (view === 'brackets' && !isValidCategoryParam(next.get('category'))) {
-      next.set('category', specificCategory);
     }
     setSearchParams(next, { replace: true });
   };
@@ -638,11 +651,10 @@ export function FixturesResultsPage() {
           >
             {(
               [
-                { id: 'fixtures', label: 'Fixtures' },
-                { id: 'teams', label: 'Groups & Teams' },
-                { id: 'standings', label: 'Group Standings' },
                 { id: 'brackets', label: 'Knockout Brackets' },
+                { id: 'standings', label: 'Group Standings' },
                 { id: 'results', label: 'Completed Results' },
+                { id: 'teams', label: 'Groups & Teams' },
               ] as const
             ).map((tab) => {
               const active = activeView === tab.id;
@@ -665,547 +677,6 @@ export function FixturesResultsPage() {
             })}
           </div>
         </div>
-
-        {/* VIEW 1: FIXTURES (ALL 56 OFFICIAL FIXTURES) */}
-        {activeView === 'fixtures' && (
-          <section className="mt-8">
-            {/* Multi-Facet Filter Bar */}
-            <div className="surface-panel rounded-sm p-4 sm:p-5">
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-12 lg:items-end">
-                {/* Group Filter */}
-                <div className="lg:col-span-4">
-                  <p className="mb-2 text-[11px] font-medium tracking-[0.14em] text-[#A1A1A1]">
-                    GROUP
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedGroup('ALL')}
-                      className={`min-h-[44px] sm:min-h-[38px] rounded-sm border px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
-                        selectedGroup === 'ALL'
-                          ? 'border-[#D4AF37] bg-[#D4AF37]/15 text-[#F5D77A]'
-                          : 'border-white/10 bg-[#0F0F0F] text-[#A1A1A1] hover:text-white'
-                      }`}
-                    >
-                      All
-                    </button>
-                    {availableGroupsForFilter.map((grp) => (
-                      <button
-                        key={grp}
-                        type="button"
-                        onClick={() => setSelectedGroup(grp)}
-                        className={`min-h-[44px] sm:min-h-[38px] rounded-sm border px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
-                          selectedGroup === grp
-                            ? 'border-[#D4AF37] bg-[#D4AF37]/15 text-[#F5D77A]'
-                            : 'border-white/10 bg-[#0F0F0F] text-[#A1A1A1] hover:text-white'
-                        }`}
-                      >
-                        Group {grp}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Date Filter */}
-                <div className="lg:col-span-3">
-                  <label
-                    htmlFor="fixture-date-filter"
-                    className="mb-2 block text-[11px] font-medium tracking-[0.14em] text-[#A1A1A1]"
-                  >
-                    DATE
-                  </label>
-                  <select
-                    id="fixture-date-filter"
-                    value={selectedDate}
-                    onChange={(e) => setSelectedDate(e.target.value)}
-                    className="min-h-[44px] sm:min-h-[38px] w-full rounded-sm border border-white/15 bg-[#0F0F0F] px-3 py-2 text-sm sm:text-xs text-white focus:border-[#D4AF37] focus:outline-none"
-                  >
-                    <option value="ALL">All Match Dates ({dateOptions.length} days)</option>
-                    {dateOptions.map(({ date, day }) => (
-                      <option key={date} value={date}>
-                        {date} ({day})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Court Filter */}
-                <div className="lg:col-span-3">
-                  <p className="mb-2 text-[11px] font-medium tracking-[0.14em] text-[#A1A1A1]">
-                    COURT
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedCourt('ALL')}
-                      className={`min-h-[44px] sm:min-h-[38px] rounded-sm border px-3 sm:px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
-                        selectedCourt === 'ALL'
-                          ? 'border-[#D4AF37] bg-[#D4AF37]/15 text-[#F5D77A]'
-                          : 'border-white/10 bg-[#0F0F0F] text-[#A1A1A1] hover:text-white'
-                      }`}
-                    >
-                      All
-                    </button>
-                    {OFFICIAL_MATCH_COURTS.map((court) => (
-                      <button
-                        key={court}
-                        type="button"
-                        onClick={() => setSelectedCourt(court)}
-                        className={`min-h-[44px] sm:min-h-[38px] rounded-sm border px-3 sm:px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
-                          selectedCourt === court
-                            ? 'border-[#D4AF37] bg-[#D4AF37]/15 text-[#F5D77A]'
-                            : 'border-white/10 bg-[#0F0F0F] text-[#A1A1A1] hover:text-white'
-                        }`}
-                      >
-                        {court.replace('Court ', 'C')}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Status Filter */}
-                <div className="lg:col-span-2">
-                  <label
-                    htmlFor="fixture-status-filter"
-                    className="mb-2 block text-[11px] font-medium tracking-[0.14em] text-[#A1A1A1]"
-                  >
-                    STATUS
-                  </label>
-                  <select
-                    id="fixture-status-filter"
-                    value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value as 'ALL' | MatchStatus)}
-                    className="min-h-[44px] sm:min-h-[38px] w-full rounded-sm border border-white/15 bg-[#0F0F0F] px-3 py-2 text-sm sm:text-xs text-white focus:border-[#D4AF37] focus:outline-none"
-                  >
-                    {STATUS_FILTER_OPTIONS.map((st) => (
-                      <option key={st} value={st}>
-                        {st === 'ALL' ? 'All Statuses' : st}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/8 pt-3 text-xs text-[#A1A1A1]">
-                <span className="font-mono-data">
-                  Showing <strong className="text-white">{filteredFixtures.length}</strong> of{' '}
-                  <strong className="text-white">{sortedOfficialFixtures.length}</strong> official fixtures
-                </span>
-
-                {hasActiveFilters && (
-                  <button
-                    type="button"
-                    onClick={resetFixtureFilters}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#F5D77A] hover:text-white transition-colors cursor-pointer"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Reset Filters</span>
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Shared Match Deep-Link Banner */}
-            {highlightedFixture && (() => {
-              const hlCat = CATEGORY_MAP[highlightedFixture.categoryId];
-              const hlPair1 = pairMap.get(highlightedFixture.pair1Id);
-              const hlPair2 = pairMap.get(highlightedFixture.pair2Id);
-              const hlPair1Name =
-                highlightedFixture.pair1DisplayName ?? hlPair1?.displayName ?? highlightedFixture.pair1Id;
-              const hlPair2Name =
-                highlightedFixture.pair2DisplayName ?? hlPair2?.displayName ?? highlightedFixture.pair2Id;
-              const hlRes = resultMap.get(highlightedFixture.id);
-              const hlCopied = copiedFixtureId === highlightedFixture.id;
-              const hlMatchText = `${hlPair1Name} vs ${hlPair2Name}`;
-
-              return (
-                <div className="mt-5 surface-panel-gold rounded-sm p-4 sm:p-5">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-semibold tracking-[0.16em] text-[#D4AF37]">
-                        SHARED MATCH DETAILS · {highlightedFixture.date} ({highlightedFixture.day}) · {highlightedFixture.court ?? 'Court TBD'}
-                      </p>
-                      <p className="mt-1.5 text-base font-semibold leading-snug text-white break-words">
-                        {hlMatchText}
-                      </p>
-                      <p className="mt-1 text-xs text-[#D0D0D0]">
-                        <span className={`font-semibold ${hlCat.textClass}`}>{hlCat.name}</span> ·{' '}
-                        {highlightedFixture.groupId
-                          ? `Group ${highlightedFixture.groupId}`
-                          : highlightedFixture.knockoutMatchLabel
-                            ? `${highlightedFixture.stageLabel} (${highlightedFixture.knockoutMatchLabel})`
-                            : highlightedFixture.stageLabel}{' '}
-                        · {highlightedFixture.status}
-                        {hlRes
-                          ? ` · Score: ${hlRes.pair1Score} – ${hlRes.pair2Score}`
-                          : highlightedFixture.score
-                            ? ` · ${highlightedFixture.score}`
-                            : ''}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => handleShareFixture(highlightedFixture.id, hlMatchText)}
-                        className={`inline-flex min-h-[40px] sm:min-h-[34px] items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                          hlCopied
-                            ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-300'
-                            : 'border-[#D4AF37]/50 bg-[#D4AF37]/10 text-[#F5D77A] hover:bg-[#D4AF37]/20'
-                        }`}
-                      >
-                        {hlCopied ? (
-                          <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        ) : (
-                          <Share2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        )}
-                        <span>{hlCopied ? 'Copied' : 'Copy Link'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={clearHighlightedMatch}
-                        aria-label="Dismiss shared match highlight"
-                        className="inline-flex min-h-[40px] min-w-[40px] sm:min-h-[34px] sm:min-w-[34px] items-center justify-center rounded-sm border border-white/15 bg-white/5 text-[#A1A1A1] hover:text-white transition-colors cursor-pointer"
-                      >
-                        <X className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })()}
-
-            {/* Desktop Full-Column Table (hidden via responsive CSS below 1024px) */}
-            <div className="fixtures-table-wrap mt-5 surface-panel overflow-hidden rounded-sm">
-              <div className="overflow-x-auto">
-                <table className="fixtures-table w-full min-w-[1120px] border-collapse text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-white/10 bg-[#111111] text-[11px] font-semibold tracking-[0.12em] text-[#A1A1A1]">
-                      <th className="px-3.5 py-3.5">Date</th>
-                      <th className="px-3.5 py-3.5">Day</th>
-                      <th className="px-3.5 py-3.5">Court</th>
-                      <th className="px-3.5 py-3.5">Category</th>
-                      <th className="px-3.5 py-3.5">Group</th>
-                      <th className="px-3.5 py-3.5">Stage</th>
-                      <th className="px-3.5 py-3.5">Match</th>
-                      <th className="px-3.5 py-3.5 text-center">Score</th>
-                      <th className="px-3.5 py-3.5">Winner</th>
-                      <th className="px-3.5 py-3.5">Status</th>
-                      <th className="px-3.5 py-3.5">Remarks</th>
-                      <th className="px-3.5 py-3.5 text-right">Share</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/8">
-                    {filteredFixtures.length === 0 ? (
-                      <tr>
-                        <td colSpan={12} className="px-6 py-12 text-center text-sm text-[#A1A1A1]">
-                          No fixtures match the active filters.
-                        </td>
-                      </tr>
-                    ) : (
-                      filteredFixtures.map((fixture) => {
-                        const cat = CATEGORY_MAP[fixture.categoryId];
-                        const pair1 = pairMap.get(fixture.pair1Id);
-                        const pair2 = pairMap.get(fixture.pair2Id);
-                        const pair1Name = fixture.pair1DisplayName ?? pair1?.displayName ?? fixture.pair1Id;
-                        const pair2Name = fixture.pair2DisplayName ?? pair2?.displayName ?? fixture.pair2Id;
-                        const res = resultMap.get(fixture.id);
-                        const winnerId = determineMatchWinner(fixture, res);
-                        const winnerPair = winnerId ? pairMap.get(winnerId) : undefined;
-                        const statusMeta = STATUS_STYLES[fixture.status];
-                        const isPostponed = fixture.status === 'Postponed';
-                        const isHighlighted = highlightedFixture?.id === fixture.id;
-                        const isCopied = copiedFixtureId === fixture.id;
-                        const matchLabel = `${pair1Name} vs ${pair2Name}`;
-
-                        const scoreDisplay = res
-                          ? `${res.pair1Score} – ${res.pair2Score}`
-                          : fixture.score || '—';
-                        const winnerDisplay = winnerPair?.displayName ?? (fixture.winner || '—');
-
-                        return (
-                          <tr
-                            key={fixture.id}
-                            data-fixture-id={fixture.id}
-                            className={
-                              isHighlighted
-                                ? 'bg-[#D4AF37]/[0.14] transition-colors'
-                                : isPostponed
-                                  ? 'bg-amber-500/[0.08] transition-colors hover:bg-amber-500/[0.13]'
-                                  : 'transition-colors hover:bg-white/[0.03]'
-                            }
-                          >
-                            <td className="px-3.5 py-3 font-mono-data text-xs text-white whitespace-nowrap">
-                              {fixture.date}
-                            </td>
-                            <td className="px-3.5 py-3 text-xs text-[#D0D0D0] whitespace-nowrap">
-                              {fixture.day}
-                            </td>
-                            <td className="px-3.5 py-3 font-mono-data text-xs font-medium text-[#F5D77A] whitespace-nowrap">
-                              {fixture.court ?? 'Court TBD'}
-                            </td>
-                            <td className={`px-3.5 py-3 text-xs font-semibold tracking-wide whitespace-nowrap ${cat.textClass}`}>
-                              {cat.name}
-                            </td>
-                            <td className="px-3.5 py-3 font-mono-data text-xs text-white whitespace-nowrap">
-                              {fixture.groupId ? (
-                                `Group ${fixture.groupId}`
-                              ) : (
-                                <span className="font-semibold text-[#F5D77A]">
-                                  {fixture.knockoutMatchLabel ?? fixture.stageLabel}
-                                </span>
-                              )}
-                            </td>
-                            <td className="px-3.5 py-3 text-xs text-[#A1A1A1] whitespace-nowrap">
-                              {fixture.stageLabel}
-                            </td>
-                            <td className="px-3.5 py-3 text-sm text-white">
-                              <span className={winnerId === fixture.pair1Id ? 'font-semibold text-[#F5D77A]' : 'font-medium'}>
-                                {pair1Name}
-                              </span>
-                              <span className="mx-2 text-xs text-[#A1A1A1]">vs</span>
-                              <span className={winnerId === fixture.pair2Id ? 'font-semibold text-[#F5D77A]' : 'font-medium'}>
-                                {pair2Name}
-                              </span>
-                            </td>
-                            <td className="px-3.5 py-3 text-center font-mono-data text-xs text-[#D0D0D0] whitespace-nowrap">
-                              {scoreDisplay}
-                            </td>
-                            <td className="px-3.5 py-3 text-xs text-[#D0D0D0] whitespace-nowrap">
-                              {winnerDisplay}
-                            </td>
-                            <td className="px-3.5 py-3 whitespace-nowrap">
-                              <span
-                                className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-[11px] tracking-wide ${statusMeta.className}`}
-                              >
-                                {isPostponed && (
-                                  <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
-                                )}
-                                <span>{statusMeta.label}</span>
-                              </span>
-                            </td>
-                            <td className="px-3.5 py-3 text-xs text-[#A1A1A1]">
-                              {fixture.remarks || '—'}
-                            </td>
-                            <td className="px-3.5 py-3 text-right whitespace-nowrap">
-                              <button
-                                type="button"
-                                onClick={() => handleShareFixture(fixture.id, matchLabel)}
-                                aria-label={`Share match link for ${matchLabel}`}
-                                className={`inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                                  isCopied
-                                    ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-300'
-                                    : 'border-white/15 bg-white/[0.04] text-[#D0D0D0] hover:border-[#D4AF37]/60 hover:text-[#F5D77A]'
-                                }`}
-                              >
-                                {isCopied ? (
-                                  <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
-                                ) : (
-                                  <Share2 className="h-3 w-3 shrink-0" aria-hidden="true" />
-                                )}
-                                <span>{isCopied ? 'Copied' : 'Share'}</span>
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* Mobile & Tablet Vertically Stacked Fixture Cards (table column headers hidden below 1024px) */}
-            <div className="fixtures-card-stack mt-5">
-              {filteredFixtures.length === 0 ? (
-                <div className="surface-panel rounded-sm px-6 py-10 text-center text-sm text-[#A1A1A1]">
-                  No fixtures match the active filters.
-                </div>
-              ) : (
-                filteredFixtures.map((fixture) => {
-                  const cat = CATEGORY_MAP[fixture.categoryId];
-                  const pair1 = pairMap.get(fixture.pair1Id);
-                  const pair2 = pairMap.get(fixture.pair2Id);
-                  const pair1Name = fixture.pair1DisplayName ?? pair1?.displayName ?? fixture.pair1Id;
-                  const pair2Name = fixture.pair2DisplayName ?? pair2?.displayName ?? fixture.pair2Id;
-                  const res = resultMap.get(fixture.id);
-                  const winnerId = determineMatchWinner(fixture, res);
-                  const winnerPair = winnerId ? pairMap.get(winnerId) : undefined;
-                  const statusMeta = STATUS_STYLES[fixture.status];
-                  const isPostponed = fixture.status === 'Postponed';
-                  const isHighlighted = highlightedFixture?.id === fixture.id;
-                  const isCopied = copiedFixtureId === fixture.id;
-                  const hasScore = Boolean(res);
-                  const matchLabel = `${pair1Name} vs ${pair2Name}`;
-
-                  return (
-                    <article
-                      key={fixture.id}
-                      data-fixture-id={fixture.id}
-                      className={`fixture-card ${isPostponed ? 'fixture-card--postponed' : ''} ${
-                        isHighlighted ? 'fixture-card--highlighted' : ''
-                      }`}
-                    >
-                      {/* Row 1: Date & Day on left, Status on right */}
-                      <div className="fixture-card__header">
-                        <div className="min-w-0 font-mono-data text-xs leading-snug">
-                          <span className="font-semibold text-white">{fixture.date}</span>
-                          <span className="text-[#A1A1A1]"> · {fixture.day}</span>
-                        </div>
-                        <span
-                          className={`inline-flex shrink-0 items-center gap-1 rounded-sm border px-2 py-0.5 text-[11px] tracking-wide whitespace-nowrap ${statusMeta.className}`}
-                        >
-                          {isPostponed && (
-                            <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
-                          )}
-                          <span>{statusMeta.label}</span>
-                        </span>
-                      </div>
-
-                      {/* Row 2: Category, Group, Court, Stage */}
-                      <div className="fixture-card__meta">
-                        <span className={`font-semibold tracking-wide ${cat.textClass}`}>
-                          {cat.name}
-                        </span>
-                        <span className="text-[#A1A1A1]" aria-hidden="true">·</span>
-                        <span className="font-mono-data text-white">
-                          {fixture.groupId
-                            ? `Group ${fixture.groupId}`
-                            : fixture.knockoutMatchLabel ?? fixture.stageLabel}
-                        </span>
-                        <span className="text-[#A1A1A1]" aria-hidden="true">·</span>
-                        <span className="font-mono-data font-semibold text-[#F5D77A]">
-                          {fixture.court ?? 'Court TBD'}
-                        </span>
-                        <span className="text-[#A1A1A1]" aria-hidden="true">·</span>
-                        <span className="text-[#A1A1A1]">{fixture.stageLabel}</span>
-                      </div>
-
-                      {/* Row 3: Matchup Pairings (and aligned scores when played) */}
-                      <div className="fixture-card__matchup">
-                        <div className="fixture-card__team-row">
-                          <p
-                            className={`fixture-card__team-name ${
-                              winnerId === fixture.pair1Id
-                                ? 'font-semibold text-[#F5D77A]'
-                                : hasScore
-                                  ? 'font-medium text-white/80'
-                                  : 'font-semibold text-white'
-                            }`}
-                          >
-                            {pair1Name}{' '}
-                            <span className="font-mono-data text-[11px] font-normal text-[#A1A1A1]">
-                              ({fixture.pair1Id})
-                            </span>
-                          </p>
-                          {hasScore && (
-                            <span
-                              className={`shrink-0 font-mono-data text-lg font-bold tabular-nums ${
-                                winnerId === fixture.pair1Id ? 'text-[#F5D77A]' : 'text-[#A1A1A1]'
-                              }`}
-                            >
-                              {res?.pair1Score}
-                            </span>
-                          )}
-                        </div>
-
-                        {!hasScore && (
-                          <p className="my-1 text-[11px] font-medium tracking-[0.16em] text-[#A1A1A1]">
-                            vs
-                          </p>
-                        )}
-
-                        <div
-                          className={`fixture-card__team-row ${
-                            hasScore ? 'mt-2' : ''
-                          }`}
-                        >
-                          <p
-                            className={`fixture-card__team-name ${
-                              winnerId === fixture.pair2Id
-                                ? 'font-semibold text-[#F5D77A]'
-                                : hasScore
-                                  ? 'font-medium text-white/80'
-                                  : 'font-semibold text-white'
-                            }`}
-                          >
-                            {pair2Name}{' '}
-                            <span className="font-mono-data text-[11px] font-normal text-[#A1A1A1]">
-                              ({fixture.pair2Id})
-                            </span>
-                          </p>
-                          {hasScore && (
-                            <span
-                              className={`shrink-0 font-mono-data text-lg font-bold tabular-nums ${
-                                winnerId === fixture.pair2Id ? 'text-[#F5D77A]' : 'text-[#A1A1A1]'
-                              }`}
-                            >
-                              {res?.pair2Score}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Row 4: Winner / Remarks + Share Deep Link Button */}
-                      <div className="fixture-card__footer text-[#D0D0D0]">
-                        <div className="flex min-w-0 flex-1 flex-col gap-1">
-                          {!hasScore && fixture.score && (
-                            <span>
-                              {fixture.score === 'Score TBD' ? (
-                                <span className="font-mono-data text-[#D0D0D0]">Score TBD</span>
-                              ) : (
-                                <>
-                                  Score:{' '}
-                                  <strong className="font-mono-data text-white tabular-nums">
-                                    {fixture.score}
-                                  </strong>
-                                </>
-                              )}
-                            </span>
-                          )}
-                          {(winnerPair || fixture.winner) && (
-                            <span className="inline-flex items-center gap-1.5 font-medium text-emerald-300">
-                              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                              <span>Winner: {winnerPair?.displayName ?? fixture.winner}</span>
-                            </span>
-                          )}
-                          {fixture.remarks && (
-                            <span className={isPostponed ? 'text-amber-200/90' : 'text-[#A1A1A1]'}>
-                              Remarks: {fixture.remarks}
-                            </span>
-                          )}
-                          {!winnerPair && !fixture.winner && !fixture.remarks && (hasScore || !fixture.score) && (
-                            <span className="font-mono-data text-[11px] text-[#A1A1A1]">
-                              {fixture.matchNumber}
-                            </span>
-                          )}
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => handleShareFixture(fixture.id, matchLabel)}
-                          aria-label={`Share match link for ${matchLabel}`}
-                          className={`inline-flex min-h-[44px] sm:min-h-[38px] shrink-0 items-center gap-1.5 rounded-sm border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                            isCopied
-                              ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-300'
-                              : 'border-white/15 bg-white/[0.04] text-[#D0D0D0] hover:border-[#D4AF37]/60 hover:text-[#F5D77A]'
-                          }`}
-                        >
-                          {isCopied ? (
-                            <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                          ) : (
-                            <Share2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                          )}
-                          <span>{isCopied ? 'Copied' : 'Share'}</span>
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })
-              )}
-            </div>
-          </section>
-        )}
-
         {/* VIEW 2: GROUPS & TEAMS (ALL 34 CONFIRMED PAIRS) */}
         {activeView === 'teams' && (
           <section className="mt-8 space-y-10">
@@ -1859,6 +1330,579 @@ export function FixturesResultsPage() {
             )}
           </section>
         )}
+
+        {/* WINNERS & RUNNERS-UP PODIUM GALLERY */}
+        <div className="mt-10 border-t border-white/10 pt-6">
+          <PodiumGallery variant="compact" />
+        </div>
+
+        {/* COLLAPSIBLE ALL OFFICIAL FIXTURES (DEFAULT COLLAPSED) */}
+        <section id="all-fixtures-section" className="mt-10 border-t border-white/10 pt-8">
+          <button
+            type="button"
+            aria-expanded={allFixturesExpanded}
+            aria-controls="all-fixtures-panel"
+            onClick={() => setAllFixturesExpanded((prev) => !prev)}
+            className="surface-panel flex min-h-[54px] w-full flex-wrap items-center justify-between gap-4 rounded-sm px-5 py-4 text-left transition-colors duration-200 hover:border-[#D4AF37]/45 cursor-pointer"
+          >
+            <div className="min-w-0">
+              <h2 className="font-display text-base font-bold tracking-[0.12em] text-white sm:text-lg">
+                ALL OFFICIAL FIXTURES
+              </h2>
+              <p className="mt-1 font-mono-data text-xs text-[#A1A1A1] tabular-nums">
+                {sortedOfficialFixtures.length} Matches · {overallStats.completedMatches} Played · 28 Nov – 13 Dec 2026
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-[#F5D77A] whitespace-nowrap shrink-0">
+              <span>{allFixturesExpanded ? 'COLLAPSE FIXTURES' : 'EXPAND ALL FIXTURES'}</span>
+              <ChevronDown
+                className={`h-4 w-4 transition-transform duration-200 ${
+                  allFixturesExpanded ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </span>
+          </button>
+
+          {allFixturesExpanded && (
+            <div id="all-fixtures-panel" className="mt-5">
+              {/* Multi-Facet Filter Bar */}
+              <div className="surface-panel rounded-sm p-4 sm:p-5">
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-12 lg:items-end">
+                  {/* Group Filter */}
+                  <div className="lg:col-span-4">
+                    <p className="mb-2 text-[11px] font-medium tracking-[0.14em] text-[#A1A1A1]">
+                      GROUP
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedGroup('ALL')}
+                        className={`min-h-[44px] sm:min-h-[38px] rounded-sm border px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                          selectedGroup === 'ALL'
+                            ? 'border-[#D4AF37] bg-[#D4AF37]/15 text-[#F5D77A]'
+                            : 'border-white/10 bg-[#0F0F0F] text-[#A1A1A1] hover:text-white'
+                        }`}
+                      >
+                        All
+                      </button>
+                      {availableGroupsForFilter.map((grp) => (
+                        <button
+                          key={grp}
+                          type="button"
+                          onClick={() => setSelectedGroup(grp)}
+                          className={`min-h-[44px] sm:min-h-[38px] rounded-sm border px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                            selectedGroup === grp
+                              ? 'border-[#D4AF37] bg-[#D4AF37]/15 text-[#F5D77A]'
+                              : 'border-white/10 bg-[#0F0F0F] text-[#A1A1A1] hover:text-white'
+                          }`}
+                        >
+                          Group {grp}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Date Filter */}
+                  <div className="lg:col-span-3">
+                    <label
+                      htmlFor="fixture-date-filter"
+                      className="mb-2 block text-[11px] font-medium tracking-[0.14em] text-[#A1A1A1]"
+                    >
+                      DATE
+                    </label>
+                    <select
+                      id="fixture-date-filter"
+                      value={selectedDate}
+                      onChange={(e) => setSelectedDate(e.target.value)}
+                      className="min-h-[44px] sm:min-h-[38px] w-full rounded-sm border border-white/15 bg-[#0F0F0F] px-3 py-2 text-sm sm:text-xs text-white focus:border-[#D4AF37] focus:outline-none"
+                    >
+                      <option value="ALL">All Match Dates ({dateOptions.length} days)</option>
+                      {dateOptions.map(({ date, day }) => (
+                        <option key={date} value={date}>
+                          {date} ({day})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Court Filter */}
+                  <div className="lg:col-span-3">
+                    <p className="mb-2 text-[11px] font-medium tracking-[0.14em] text-[#A1A1A1]">
+                      COURT
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCourt('ALL')}
+                        className={`min-h-[44px] sm:min-h-[38px] rounded-sm border px-3 sm:px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                          selectedCourt === 'ALL'
+                            ? 'border-[#D4AF37] bg-[#D4AF37]/15 text-[#F5D77A]'
+                            : 'border-white/10 bg-[#0F0F0F] text-[#A1A1A1] hover:text-white'
+                        }`}
+                      >
+                        All
+                      </button>
+                      {OFFICIAL_MATCH_COURTS.map((court) => (
+                        <button
+                          key={court}
+                          type="button"
+                          onClick={() => setSelectedCourt(court)}
+                          className={`min-h-[44px] sm:min-h-[38px] rounded-sm border px-3 sm:px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                            selectedCourt === court
+                              ? 'border-[#D4AF37] bg-[#D4AF37]/15 text-[#F5D77A]'
+                              : 'border-white/10 bg-[#0F0F0F] text-[#A1A1A1] hover:text-white'
+                          }`}
+                        >
+                          {court.replace('Court ', 'C')}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Status Filter */}
+                  <div className="lg:col-span-2">
+                    <label
+                      htmlFor="fixture-status-filter"
+                      className="mb-2 block text-[11px] font-medium tracking-[0.14em] text-[#A1A1A1]"
+                    >
+                      STATUS
+                    </label>
+                    <select
+                      id="fixture-status-filter"
+                      value={statusFilter}
+                      onChange={(e) => setStatusFilter(e.target.value as 'ALL' | MatchStatus)}
+                      className="min-h-[44px] sm:min-h-[38px] w-full rounded-sm border border-white/15 bg-[#0F0F0F] px-3 py-2 text-sm sm:text-xs text-white focus:border-[#D4AF37] focus:outline-none"
+                    >
+                      {STATUS_FILTER_OPTIONS.map((st) => (
+                        <option key={st} value={st}>
+                          {st === 'ALL' ? 'All Statuses' : st}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/8 pt-3 text-xs text-[#A1A1A1]">
+                  <span className="font-mono-data">
+                    Showing <strong className="text-white">{filteredFixtures.length}</strong> of{' '}
+                    <strong className="text-white">{sortedOfficialFixtures.length}</strong> official fixtures
+                  </span>
+
+                  {hasActiveFilters && (
+                    <button
+                      type="button"
+                      onClick={resetFixtureFilters}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#F5D77A] hover:text-white transition-colors cursor-pointer"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Reset Filters</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Shared Match Deep-Link Banner */}
+              {highlightedFixture && (() => {
+                const hlCat = CATEGORY_MAP[highlightedFixture.categoryId];
+                const hlPair1 = pairMap.get(highlightedFixture.pair1Id);
+                const hlPair2 = pairMap.get(highlightedFixture.pair2Id);
+                const hlPair1Name =
+                  highlightedFixture.pair1DisplayName ?? hlPair1?.displayName ?? highlightedFixture.pair1Id;
+                const hlPair2Name =
+                  highlightedFixture.pair2DisplayName ?? hlPair2?.displayName ?? highlightedFixture.pair2Id;
+                const hlRes = resultMap.get(highlightedFixture.id);
+                const hlCopied = copiedFixtureId === highlightedFixture.id;
+                const hlMatchText = `${hlPair1Name} vs ${hlPair2Name}`;
+
+                return (
+                  <div className="mt-5 surface-panel-gold rounded-sm p-4 sm:p-5">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold tracking-[0.16em] text-[#D4AF37]">
+                          SHARED MATCH DETAILS · {highlightedFixture.date} ({highlightedFixture.day}) · {highlightedFixture.court ?? 'Court TBD'}
+                        </p>
+                        <p className="mt-1.5 text-base font-semibold leading-snug text-white break-words">
+                          {hlMatchText}
+                        </p>
+                        <p className="mt-1 text-xs text-[#D0D0D0]">
+                          <span className={`font-semibold ${hlCat.textClass}`}>{hlCat.name}</span> ·{' '}
+                          {highlightedFixture.groupId
+                            ? `Group ${highlightedFixture.groupId}`
+                            : highlightedFixture.knockoutMatchLabel
+                              ? `${highlightedFixture.stageLabel} (${highlightedFixture.knockoutMatchLabel})`
+                              : highlightedFixture.stageLabel}{' '}
+                          · {highlightedFixture.status}
+                          {hlRes
+                            ? ` · Score: ${hlRes.pair1Score} – ${hlRes.pair2Score}`
+                            : highlightedFixture.score
+                              ? ` · ${highlightedFixture.score}`
+                              : ''}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleShareFixture(highlightedFixture.id, hlMatchText)}
+                          className={`inline-flex min-h-[40px] sm:min-h-[34px] items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                            hlCopied
+                              ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-300'
+                              : 'border-[#D4AF37]/50 bg-[#D4AF37]/10 text-[#F5D77A] hover:bg-[#D4AF37]/20'
+                          }`}
+                        >
+                          {hlCopied ? (
+                            <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          ) : (
+                            <Share2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          )}
+                          <span>{hlCopied ? 'Copied' : 'Copy Link'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={clearHighlightedMatch}
+                          aria-label="Dismiss shared match highlight"
+                          className="inline-flex min-h-[40px] min-w-[40px] sm:min-h-[34px] sm:min-w-[34px] items-center justify-center rounded-sm border border-white/15 bg-white/5 text-[#A1A1A1] hover:text-white transition-colors cursor-pointer"
+                        >
+                          <X className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Desktop Full-Column Table (hidden via responsive CSS below 1024px) */}
+              <div className="fixtures-table-wrap mt-5 surface-panel overflow-hidden rounded-sm">
+                <div className="overflow-x-auto">
+                  <table className="fixtures-table w-full min-w-[1120px] border-collapse text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-white/10 bg-[#111111] text-[11px] font-semibold tracking-[0.12em] text-[#A1A1A1]">
+                        <th className="px-3.5 py-3.5">Date</th>
+                        <th className="px-3.5 py-3.5">Day</th>
+                        <th className="px-3.5 py-3.5">Court</th>
+                        <th className="px-3.5 py-3.5">Category</th>
+                        <th className="px-3.5 py-3.5">Group</th>
+                        <th className="px-3.5 py-3.5">Stage</th>
+                        <th className="px-3.5 py-3.5">Match</th>
+                        <th className="px-3.5 py-3.5 text-center">Score</th>
+                        <th className="px-3.5 py-3.5">Winner</th>
+                        <th className="px-3.5 py-3.5">Status</th>
+                        <th className="px-3.5 py-3.5">Remarks</th>
+                        <th className="px-3.5 py-3.5 text-right">Share</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/8">
+                      {filteredFixtures.length === 0 ? (
+                        <tr>
+                          <td colSpan={12} className="px-6 py-12 text-center text-sm text-[#A1A1A1]">
+                            No fixtures match the active filters.
+                          </td>
+                        </tr>
+                      ) : (
+                        filteredFixtures.map((fixture) => {
+                          const cat = CATEGORY_MAP[fixture.categoryId];
+                          const pair1 = pairMap.get(fixture.pair1Id);
+                          const pair2 = pairMap.get(fixture.pair2Id);
+                          const pair1Name = fixture.pair1DisplayName ?? pair1?.displayName ?? fixture.pair1Id;
+                          const pair2Name = fixture.pair2DisplayName ?? pair2?.displayName ?? fixture.pair2Id;
+                          const res = resultMap.get(fixture.id);
+                          const winnerId = determineMatchWinner(fixture, res);
+                          const winnerPair = winnerId ? pairMap.get(winnerId) : undefined;
+                          const statusMeta = STATUS_STYLES[fixture.status];
+                          const isPostponed = fixture.status === 'Postponed';
+                          const isHighlighted = highlightedFixture?.id === fixture.id;
+                          const isCopied = copiedFixtureId === fixture.id;
+                          const matchLabel = `${pair1Name} vs ${pair2Name}`;
+
+                          const scoreDisplay = res
+                            ? `${res.pair1Score} – ${res.pair2Score}`
+                            : fixture.score || '—';
+                          const winnerDisplay = winnerPair?.displayName ?? (fixture.winner || '—');
+
+                          return (
+                            <tr
+                              key={fixture.id}
+                              data-fixture-id={fixture.id}
+                              className={
+                                isHighlighted
+                                  ? 'bg-[#D4AF37]/[0.14] transition-colors'
+                                  : isPostponed
+                                    ? 'bg-amber-500/[0.08] transition-colors hover:bg-amber-500/[0.13]'
+                                    : 'transition-colors hover:bg-white/[0.03]'
+                              }
+                            >
+                              <td className="px-3.5 py-3 font-mono-data text-xs text-white whitespace-nowrap">
+                                {fixture.date}
+                              </td>
+                              <td className="px-3.5 py-3 text-xs text-[#D0D0D0] whitespace-nowrap">
+                                {fixture.day}
+                              </td>
+                              <td className="px-3.5 py-3 font-mono-data text-xs font-medium text-[#F5D77A] whitespace-nowrap">
+                                {fixture.court ?? 'Court TBD'}
+                              </td>
+                              <td className={`px-3.5 py-3 text-xs font-semibold tracking-wide whitespace-nowrap ${cat.textClass}`}>
+                                {cat.name}
+                              </td>
+                              <td className="px-3.5 py-3 font-mono-data text-xs text-white whitespace-nowrap">
+                                {fixture.groupId ? (
+                                  `Group ${fixture.groupId}`
+                                ) : (
+                                  <span className="font-semibold text-[#F5D77A]">
+                                    {fixture.knockoutMatchLabel ?? fixture.stageLabel}
+                                  </span>
+                                )}
+                              </td>
+                              <td className="px-3.5 py-3 text-xs text-[#A1A1A1] whitespace-nowrap">
+                                {fixture.stageLabel}
+                              </td>
+                              <td className="px-3.5 py-3 text-sm text-white">
+                                <span className={winnerId === fixture.pair1Id ? 'font-semibold text-[#F5D77A]' : 'font-medium'}>
+                                  {pair1Name}
+                                </span>
+                                <span className="mx-2 text-xs text-[#A1A1A1]">vs</span>
+                                <span className={winnerId === fixture.pair2Id ? 'font-semibold text-[#F5D77A]' : 'font-medium'}>
+                                  {pair2Name}
+                                </span>
+                              </td>
+                              <td className="px-3.5 py-3 text-center font-mono-data text-xs text-[#D0D0D0] whitespace-nowrap">
+                                {scoreDisplay}
+                              </td>
+                              <td className="px-3.5 py-3 text-xs text-[#D0D0D0] whitespace-nowrap">
+                                {winnerDisplay}
+                              </td>
+                              <td className="px-3.5 py-3 whitespace-nowrap">
+                                <span
+                                  className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-[11px] tracking-wide ${statusMeta.className}`}
+                                >
+                                  {isPostponed && (
+                                    <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                  )}
+                                  <span>{statusMeta.label}</span>
+                                </span>
+                              </td>
+                              <td className="px-3.5 py-3 text-xs text-[#A1A1A1]">
+                                {fixture.remarks || '—'}
+                              </td>
+                              <td className="px-3.5 py-3 text-right whitespace-nowrap">
+                                <button
+                                  type="button"
+                                  onClick={() => handleShareFixture(fixture.id, matchLabel)}
+                                  aria-label={`Share match link for ${matchLabel}`}
+                                  className={`inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                                    isCopied
+                                      ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-300'
+                                      : 'border-white/15 bg-white/[0.04] text-[#D0D0D0] hover:border-[#D4AF37]/60 hover:text-[#F5D77A]'
+                                  }`}
+                                >
+                                  {isCopied ? (
+                                    <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                  ) : (
+                                    <Share2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                  )}
+                                  <span>{isCopied ? 'Copied' : 'Share'}</span>
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Mobile & Tablet Vertically Stacked Fixture Cards (table column headers hidden below 1024px) */}
+              <div className="fixtures-card-stack mt-5">
+                {filteredFixtures.length === 0 ? (
+                  <div className="surface-panel rounded-sm px-6 py-10 text-center text-sm text-[#A1A1A1]">
+                    No fixtures match the active filters.
+                  </div>
+                ) : (
+                  filteredFixtures.map((fixture) => {
+                    const cat = CATEGORY_MAP[fixture.categoryId];
+                    const pair1 = pairMap.get(fixture.pair1Id);
+                    const pair2 = pairMap.get(fixture.pair2Id);
+                    const pair1Name = fixture.pair1DisplayName ?? pair1?.displayName ?? fixture.pair1Id;
+                    const pair2Name = fixture.pair2DisplayName ?? pair2?.displayName ?? fixture.pair2Id;
+                    const res = resultMap.get(fixture.id);
+                    const winnerId = determineMatchWinner(fixture, res);
+                    const winnerPair = winnerId ? pairMap.get(winnerId) : undefined;
+                    const statusMeta = STATUS_STYLES[fixture.status];
+                    const isPostponed = fixture.status === 'Postponed';
+                    const isHighlighted = highlightedFixture?.id === fixture.id;
+                    const isCopied = copiedFixtureId === fixture.id;
+                    const hasScore = Boolean(res);
+                    const matchLabel = `${pair1Name} vs ${pair2Name}`;
+
+                    return (
+                      <article
+                        key={fixture.id}
+                        data-fixture-id={fixture.id}
+                        className={`fixture-card ${isPostponed ? 'fixture-card--postponed' : ''} ${
+                          isHighlighted ? 'fixture-card--highlighted' : ''
+                        }`}
+                      >
+                        {/* Row 1: Date & Day on left, Status on right */}
+                        <div className="fixture-card__header">
+                          <div className="min-w-0 font-mono-data text-xs leading-snug">
+                            <span className="font-semibold text-white">{fixture.date}</span>
+                            <span className="text-[#A1A1A1]"> · {fixture.day}</span>
+                          </div>
+                          <span
+                            className={`inline-flex shrink-0 items-center gap-1 rounded-sm border px-2 py-0.5 text-[11px] tracking-wide whitespace-nowrap ${statusMeta.className}`}
+                          >
+                            {isPostponed && (
+                              <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                            )}
+                            <span>{statusMeta.label}</span>
+                          </span>
+                        </div>
+
+                        {/* Row 2: Category, Group, Court, Stage */}
+                        <div className="fixture-card__meta">
+                          <span className={`font-semibold tracking-wide ${cat.textClass}`}>
+                            {cat.name}
+                          </span>
+                          <span className="text-[#A1A1A1]" aria-hidden="true">·</span>
+                          <span className="font-mono-data text-white">
+                            {fixture.groupId
+                              ? `Group ${fixture.groupId}`
+                              : fixture.knockoutMatchLabel ?? fixture.stageLabel}
+                          </span>
+                          <span className="text-[#A1A1A1]" aria-hidden="true">·</span>
+                          <span className="font-mono-data font-semibold text-[#F5D77A]">
+                            {fixture.court ?? 'Court TBD'}
+                          </span>
+                          <span className="text-[#A1A1A1]" aria-hidden="true">·</span>
+                          <span className="text-[#A1A1A1]">{fixture.stageLabel}</span>
+                        </div>
+
+                        {/* Row 3: Matchup Pairings (and aligned scores when played) */}
+                        <div className="fixture-card__matchup">
+                          <div className="fixture-card__team-row">
+                            <p
+                              className={`fixture-card__team-name ${
+                                winnerId === fixture.pair1Id
+                                  ? 'font-semibold text-[#F5D77A]'
+                                  : hasScore
+                                    ? 'font-medium text-white/80'
+                                    : 'font-semibold text-white'
+                              }`}
+                            >
+                              {pair1Name}{' '}
+                              <span className="font-mono-data text-[11px] font-normal text-[#A1A1A1]">
+                                ({fixture.pair1Id})
+                              </span>
+                            </p>
+                            {hasScore && (
+                              <span
+                                className={`shrink-0 font-mono-data text-lg font-bold tabular-nums ${
+                                  winnerId === fixture.pair1Id ? 'text-[#F5D77A]' : 'text-[#A1A1A1]'
+                                }`}
+                              >
+                                {res?.pair1Score}
+                              </span>
+                            )}
+                          </div>
+
+                          {!hasScore && (
+                            <p className="my-1 text-[11px] font-medium tracking-[0.16em] text-[#A1A1A1]">
+                              vs
+                            </p>
+                          )}
+
+                          <div
+                            className={`fixture-card__team-row ${
+                              hasScore ? 'mt-2' : ''
+                            }`}
+                          >
+                            <p
+                              className={`fixture-card__team-name ${
+                                winnerId === fixture.pair2Id
+                                  ? 'font-semibold text-[#F5D77A]'
+                                  : hasScore
+                                    ? 'font-medium text-white/80'
+                                    : 'font-semibold text-white'
+                              }`}
+                            >
+                              {pair2Name}{' '}
+                              <span className="font-mono-data text-[11px] font-normal text-[#A1A1A1]">
+                                ({fixture.pair2Id})
+                              </span>
+                            </p>
+                            {hasScore && (
+                              <span
+                                className={`shrink-0 font-mono-data text-lg font-bold tabular-nums ${
+                                  winnerId === fixture.pair2Id ? 'text-[#F5D77A]' : 'text-[#A1A1A1]'
+                                }`}
+                              >
+                                {res?.pair2Score}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Row 4: Winner / Remarks + Share Deep Link Button */}
+                        <div className="fixture-card__footer text-[#D0D0D0]">
+                          <div className="flex min-w-0 flex-1 flex-col gap-1">
+                            {!hasScore && fixture.score && (
+                              <span>
+                                {fixture.score === 'Score TBD' ? (
+                                  <span className="font-mono-data text-[#D0D0D0]">Score TBD</span>
+                                ) : (
+                                  <>
+                                    Score:{' '}
+                                    <strong className="font-mono-data text-white tabular-nums">
+                                      {fixture.score}
+                                    </strong>
+                                  </>
+                                )}
+                              </span>
+                            )}
+                            {(winnerPair || fixture.winner) && (
+                              <span className="inline-flex items-center gap-1.5 font-medium text-emerald-300">
+                                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                <span>Winner: {winnerPair?.displayName ?? fixture.winner}</span>
+                              </span>
+                            )}
+                            {fixture.remarks && (
+                              <span className={isPostponed ? 'text-amber-200/90' : 'text-[#A1A1A1]'}>
+                                Remarks: {fixture.remarks}
+                              </span>
+                            )}
+                            {!winnerPair && !fixture.winner && !fixture.remarks && (hasScore || !fixture.score) && (
+                              <span className="font-mono-data text-[11px] text-[#A1A1A1]">
+                                {fixture.matchNumber}
+                              </span>
+                            )}
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => handleShareFixture(fixture.id, matchLabel)}
+                            aria-label={`Share match link for ${matchLabel}`}
+                            className={`inline-flex min-h-[44px] sm:min-h-[38px] shrink-0 items-center gap-1.5 rounded-sm border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                              isCopied
+                                ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-300'
+                                : 'border-white/15 bg-white/[0.04] text-[#D0D0D0] hover:border-[#D4AF37]/60 hover:text-[#F5D77A]'
+                            }`}
+                          >
+                            {isCopied ? (
+                              <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            ) : (
+                              <Share2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            )}
+                            <span>{isCopied ? 'Copied' : 'Share'}</span>
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          )}
+        </section>
       </div>
 
       {/* Accessible Animated Clipboard Copy Confirmation Toast */}

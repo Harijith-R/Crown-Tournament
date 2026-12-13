@@ -12,6 +12,7 @@ import {
 } from '../data/tournament';
 import { CATEGORIES } from '../data/categories';
 import { ChampionsShowcase } from '../components/ChampionsShowcase';
+import { PodiumGallery } from '../components/PodiumGallery';
 import { sceneController } from '../scene/animationController';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -120,7 +121,10 @@ export function HomePage() {
       {/* B. 2026 CHAMPIONS SHOWCASE */}
       <ChampionsShowcase variant="full" />
 
-      {/* C. TOURNAMENT INTRODUCTION */}
+      {/* C. WINNERS & RUNNERS-UP GALLERY */}
+      <PodiumGallery variant="full" />
+
+      {/* D. TOURNAMENT INTRODUCTION */}
       <section
         id="tournament"
         className="scroll-mt-20 border-t border-white/10 py-24 sm:py-28"
