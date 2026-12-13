@@ -4,7 +4,7 @@ import type { MatchResult } from '../types/tournament';
  * Global Last Updated timestamp for official match results and standings (IST, UTC+05:30).
  * Update this timestamp in the same Git commit whenever scorecard or standings-affecting data changes.
  */
-export const RESULTS_LAST_UPDATED_ISO = '2026-12-11T12:37:57+05:30';
+export const RESULTS_LAST_UPDATED_ISO = '2026-12-13T20:51:59+05:30';
 
 /**
  * Formats an ISO timestamp deterministically in Indian Standard Time (IST):
@@ -485,5 +485,54 @@ export const OFFICIAL_RESULTS: MatchResult[] = [
     pair1Score: 20,
     pair2Score: 30,
     winnerPairId: 'Y07',
+  },
+  // 12-Dec-2026 (Saturday) — Blue Semifinal 1: Rajiv / Nibin def. Jinil / Harijith (30–14)
+  {
+    fixtureId: 'fix-63',
+    pair1Score: 30,
+    pair2Score: 14,
+    winnerPairId: 'B07',
+  },
+  // 12-Dec-2026 (Saturday) — Blue Semifinal 2: Anush / Ajmal def. Denny / Suchith (30–14)
+  {
+    fixtureId: 'fix-64',
+    pair1Score: 30,
+    pair2Score: 14,
+    winnerPairId: 'B02',
+  },
+  // 12-Dec-2026 (Saturday) — Orange Semifinal 1: Ajas / Akash def. Younus / Ajith TS (30–20)
+  {
+    fixtureId: 'fix-65',
+    pair1Score: 20,
+    pair2Score: 30,
+    winnerPairId: 'O07',
+  },
+  // 12-Dec-2026 (Saturday) — Orange Semifinal 2: Alex / Sinoy def. Rajesh / Santosh (30–17)
+  {
+    fixtureId: 'fix-66',
+    pair1Score: 30,
+    pair2Score: 17,
+    winnerPairId: 'O17',
+  },
+  // 13-Dec-2026 (Sunday) — Yellow Category Final: Jenson / Jolly def. Vishnu Krishnan / Jeevan (30–20)
+  {
+    fixtureId: 'fix-67',
+    pair1Score: 20,
+    pair2Score: 30,
+    winnerPairId: 'Y07',
+  },
+  // 13-Dec-2026 (Sunday) — Blue Category Final: Rajiv / Nibin def. Anush / Ajmal (30–29)
+  {
+    fixtureId: 'fix-68',
+    pair1Score: 30,
+    pair2Score: 29,
+    winnerPairId: 'B07',
+  },
+  // 13-Dec-2026 (Sunday) — Orange Category Final: Ajas / Akash def. Alex / Sinoy (30–16)
+  {
+    fixtureId: 'fix-69',
+    pair1Score: 30,
+    pair2Score: 16,
+    winnerPairId: 'O07',
   },
 ];

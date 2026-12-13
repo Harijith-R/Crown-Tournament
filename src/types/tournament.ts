@@ -124,6 +124,7 @@ export interface FixtureMatch {
   pair2DisplayName?: string;
   score: string;
   winner: string;
+  winnerPairId?: string;
   status: MatchStatus;
   remarks: string;
 }

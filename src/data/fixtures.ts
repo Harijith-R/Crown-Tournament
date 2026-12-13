@@ -30,6 +30,7 @@ interface RawFixtureSpec {
   status: MatchStatus;
   score?: string;
   winner?: string;
+  winnerPairId?: string;
   remarks?: string;
 }
 
@@ -126,13 +127,15 @@ const RAW_OFFICIAL_FIXTURES: RawFixtureSpec[] = [
   // Semifinals (30 points per game)
   { date: '11-Dec-2026', isoDate: '2026-12-11', day: 'Friday', categoryId: 'yellow', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'yellow-sf-1', knockoutMatchLabel: 'SF 1', pair1Id: 'Y01', pair2Id: 'Y06', status: 'Played', score: '26 – 30', winner: 'Vishnu Krishnan / Jeevan' },
   { date: '11-Dec-2026', isoDate: '2026-12-11', day: 'Friday', categoryId: 'yellow', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'yellow-sf-2', knockoutMatchLabel: 'SF 2', pair1Id: 'Y04', pair2Id: 'Y07', status: 'Played', score: '20 – 30', winner: 'Jenson / Jolly' },
-  { date: '12-Dec-2026', isoDate: '2026-12-12', day: 'Saturday', categoryId: 'blue', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'blue-sf-1', knockoutMatchLabel: 'SF 1', pair1Id: 'B07', pair2Id: 'B04', status: 'To Be Played' },
-  { date: '12-Dec-2026', isoDate: '2026-12-12', day: 'Saturday', categoryId: 'blue', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'blue-sf-2', knockoutMatchLabel: 'SF 2', pair1Id: 'B02', pair2Id: 'B01', status: 'To Be Played' },
-  { date: '12-Dec-2026', isoDate: '2026-12-12', day: 'Saturday', categoryId: 'orange', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'or-sf-1', knockoutMatchLabel: 'SF 1', pair1Id: 'O13', pair2Id: 'O07', status: 'To Be Played' },
-  { date: '12-Dec-2026', isoDate: '2026-12-12', day: 'Saturday', categoryId: 'orange', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'or-sf-2', knockoutMatchLabel: 'SF 2', pair1Id: 'O17', pair2Id: 'O08', status: 'To Be Played' },
+  { date: '12-Dec-2026', isoDate: '2026-12-12', day: 'Saturday', categoryId: 'blue', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'blue-sf-1', knockoutMatchLabel: 'SF 1', pair1Id: 'B07', pair2Id: 'B04', status: 'Played', score: '30 – 14', winner: 'Rajiv / Nibin' },
+  { date: '12-Dec-2026', isoDate: '2026-12-12', day: 'Saturday', categoryId: 'blue', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'blue-sf-2', knockoutMatchLabel: 'SF 2', pair1Id: 'B02', pair2Id: 'B01', status: 'Played', score: '30 – 14', winner: 'Anush / Ajmal' },
+  { date: '12-Dec-2026', isoDate: '2026-12-12', day: 'Saturday', categoryId: 'orange', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'or-sf-1', knockoutMatchLabel: 'SF 1', pair1Id: 'O13', pair2Id: 'O07', status: 'Played', score: '20 – 30', winner: 'Ajas / Akash' },
+  { date: '12-Dec-2026', isoDate: '2026-12-12', day: 'Saturday', categoryId: 'orange', stage: 'knockout', knockoutRound: 'Semifinals', knockoutSlotId: 'or-sf-2', knockoutMatchLabel: 'SF 2', pair1Id: 'O17', pair2Id: 'O08', status: 'Played', score: '30 – 17', winner: 'Alex / Sinoy' },
 
   // Finals (30 points per game)
-  { date: '13-Dec-2026', isoDate: '2026-12-13', day: 'Sunday', categoryId: 'yellow', stage: 'knockout', knockoutRound: 'Final', knockoutSlotId: 'yellow-final', knockoutMatchLabel: 'FINAL', pair1Id: 'Y06', pair2Id: 'Y07', status: 'To Be Played' },
+  { date: '13-Dec-2026', isoDate: '2026-12-13', day: 'Sunday', categoryId: 'yellow', stage: 'knockout', knockoutRound: 'Final', knockoutSlotId: 'yellow-final', knockoutMatchLabel: 'FINAL', pair1Id: 'Y06', pair2Id: 'Y07', status: 'Played', score: '20 – 30', winner: 'Jenson / Jolly', winnerPairId: 'Y07' },
+  { date: '13-Dec-2026', isoDate: '2026-12-13', day: 'Sunday', categoryId: 'blue', stage: 'knockout', knockoutRound: 'Final', knockoutSlotId: 'blue-final', knockoutMatchLabel: 'FINAL', pair1Id: 'B07', pair2Id: 'B02', status: 'Played', score: '30 – 29', winner: 'Rajiv / Nibin', winnerPairId: 'B07' },
+  { date: '13-Dec-2026', isoDate: '2026-12-13', day: 'Sunday', categoryId: 'orange', stage: 'knockout', knockoutRound: 'Final', knockoutSlotId: 'or-final', knockoutMatchLabel: 'FINAL', pair1Id: 'O07', pair2Id: 'O17', status: 'Played', score: '30 – 16', winner: 'Ajas / Akash', winnerPairId: 'O07' },
 ];
 
 export const OFFICIAL_FIXTURES: FixtureMatch[] = RAW_OFFICIAL_FIXTURES.map((spec, index) => {
@@ -165,6 +168,7 @@ export const OFFICIAL_FIXTURES: FixtureMatch[] = RAW_OFFICIAL_FIXTURES.map((spec
     pair2DisplayName: spec.pair2DisplayName,
     score: spec.score ?? '',
     winner: spec.winner ?? '',
+    winnerPairId: spec.winnerPairId,
     status: spec.status,
     remarks: spec.remarks ?? '',
   };

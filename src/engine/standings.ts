@@ -59,9 +59,13 @@ export function determineMatchWinner(
   fixture: FixtureMatch,
   result: MatchResult | undefined
 ): string | null {
-  if (!result || !isCompletedMatchStatus(fixture.status)) return null;
-  if (result.pair1Score === result.pair2Score) return result.winnerPairId || null;
-  return result.pair1Score > result.pair2Score ? fixture.pair1Id : fixture.pair2Id;
+  if (!isCompletedMatchStatus(fixture.status)) return null;
+  if (result) {
+    if (result.pair1Score === result.pair2Score) return result.winnerPairId || null;
+    return result.pair1Score > result.pair2Score ? fixture.pair1Id : fixture.pair2Id;
+  }
+  if (fixture.winnerPairId) return fixture.winnerPairId;
+  return null;
 }
 
 export function calculateMatchStatistics(
@@ -502,4 +506,65 @@ export function generateKnockoutParticipants(
     Semifinals: sf,
     Final: finalRound,
   };
+}
+
+export interface CategoryChampionSummary {
+  category: CategoryConfig;
+  fixtureId: string;
+  championPairName: string;
+  runnerUpPairName: string;
+  scoreDisplay: string;
+  hasScore: boolean;
+  date: string;
+}
+
+export function getTournamentChampions(
+  categories: CategoryConfig[],
+  pairs: DoublesPair[],
+  fixtures: FixtureMatch[],
+  results: MatchResult[]
+): CategoryChampionSummary[] {
+  const pairLookup = new Map(pairs.map((p) => [p.id, p]));
+  const resultMap = new Map(results.map((r) => [r.fixtureId, r]));
+
+  const summaries: CategoryChampionSummary[] = [];
+
+  for (const category of categories) {
+    const finalFixture = fixtures.find(
+      (f) =>
+        f.categoryId === category.id &&
+        f.stage === 'knockout' &&
+        f.knockoutRound === 'Final'
+    );
+    if (!finalFixture || !isCompletedMatchStatus(finalFixture.status)) continue;
+
+    const res = resultMap.get(finalFixture.id);
+    const winnerId = determineMatchWinner(finalFixture, res);
+    if (!winnerId) continue;
+
+    const runnerUpId =
+      winnerId === finalFixture.pair1Id ? finalFixture.pair2Id : finalFixture.pair1Id;
+    const championPairName =
+      pairLookup.get(winnerId)?.displayName ?? finalFixture.winner;
+    const runnerUpPairName =
+      pairLookup.get(runnerUpId)?.displayName ?? runnerUpId;
+
+    const scoreDisplay = res
+      ? winnerId === finalFixture.pair1Id
+        ? `${res.pair1Score} – ${res.pair2Score}`
+        : `${res.pair2Score} – ${res.pair1Score}`
+      : finalFixture.score || 'Score TBD';
+
+    summaries.push({
+      category,
+      fixtureId: finalFixture.id,
+      championPairName,
+      runnerUpPairName,
+      scoreDisplay,
+      hasScore: Boolean(res),
+      date: finalFixture.date,
+    });
+  }
+
+  return summaries;
 }

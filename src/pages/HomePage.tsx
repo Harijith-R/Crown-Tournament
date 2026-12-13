@@ -11,6 +11,7 @@ import {
   TOURNAMENT_TIMELINE,
 } from '../data/tournament';
 import { CATEGORIES } from '../data/categories';
+import { ChampionsShowcase } from '../components/ChampionsShowcase';
 import { sceneController } from '../scene/animationController';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -116,7 +117,10 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* B. TOURNAMENT INTRODUCTION */}
+      {/* B. 2026 CHAMPIONS SHOWCASE */}
+      <ChampionsShowcase variant="full" />
+
+      {/* C. TOURNAMENT INTRODUCTION */}
       <section
         id="tournament"
         className="scroll-mt-20 border-t border-white/10 py-24 sm:py-28"

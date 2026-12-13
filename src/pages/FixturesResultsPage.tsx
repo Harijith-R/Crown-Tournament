@@ -44,6 +44,7 @@ import type {
   MatchStatus,
   OfficialCourt,
 } from '../types/tournament';
+import { ChampionsShowcase } from '../components/ChampionsShowcase';
 import { sceneController } from '../scene/animationController';
 
 type DashboardSection = 'fixtures' | 'teams' | 'standings' | 'brackets' | 'results';
@@ -571,6 +572,9 @@ export function FixturesResultsPage() {
           </div>
         </div>
 
+        {/* 2026 Champions Honor Strip */}
+        <ChampionsShowcase variant="compact" />
+
         {/* Category Filter Tabs + View Switcher */}
         <div className="mt-8 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div
@@ -832,7 +836,11 @@ export function FixturesResultsPage() {
                             ? `${highlightedFixture.stageLabel} (${highlightedFixture.knockoutMatchLabel})`
                             : highlightedFixture.stageLabel}{' '}
                         · {highlightedFixture.status}
-                        {hlRes ? ` · Score: ${hlRes.pair1Score} – ${hlRes.pair2Score}` : ''}
+                        {hlRes
+                          ? ` · Score: ${hlRes.pair1Score} – ${hlRes.pair2Score}`
+                          : highlightedFixture.score
+                            ? ` · ${highlightedFixture.score}`
+                            : ''}
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
@@ -1142,10 +1150,16 @@ export function FixturesResultsPage() {
                         <div className="flex min-w-0 flex-1 flex-col gap-1">
                           {!hasScore && fixture.score && (
                             <span>
-                              Score:{' '}
-                              <strong className="font-mono-data text-white tabular-nums">
-                                {fixture.score}
-                              </strong>
+                              {fixture.score === 'Score TBD' ? (
+                                <span className="font-mono-data text-[#D0D0D0]">Score TBD</span>
+                              ) : (
+                                <>
+                                  Score:{' '}
+                                  <strong className="font-mono-data text-white tabular-nums">
+                                    {fixture.score}
+                                  </strong>
+                                </>
+                              )}
                             </span>
                           )}
                           {(winnerPair || fixture.winner) && (
@@ -1627,7 +1641,7 @@ export function FixturesResultsPage() {
                                         : 'text-[#A1A1A1]'
                                     }`}
                                   >
-                                    {slot.pair1Score ?? '—'}
+                                    {slot.pair1Score ?? (isCompleted ? 'TBD' : '—')}
                                   </span>
                                 </div>
                                 <div className="flex items-start justify-between gap-3 text-sm">
@@ -1649,16 +1663,22 @@ export function FixturesResultsPage() {
                                         : 'text-[#A1A1A1]'
                                     }`}
                                   >
-                                    {slot.pair2Score ?? '—'}
+                                    {slot.pair2Score ?? (isCompleted ? 'TBD' : '—')}
                                   </span>
                                 </div>
                               </div>
 
                               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#A1A1A1]">
                                 <span>{slot.court ?? 'Court TBD (Courts 3–5)'}</span>
-                                <span>
-                                  {slot.pair1Label} vs {slot.pair2Label}
-                                </span>
+                                {slot.round === 'Final' && slot.winnerName ? (
+                                  <span className="font-semibold text-[#F5D77A]">
+                                    Champion: {slot.winnerName}
+                                  </span>
+                                ) : (
+                                  <span>
+                                    {slot.pair1Label} vs {slot.pair2Label}
+                                  </span>
+                                )}
                               </div>
                             </div>
                           );
@@ -1773,7 +1793,7 @@ export function FixturesResultsPage() {
                               winnerId === fixture.pair1Id ? 'text-[#F5D77A]' : 'text-[#A1A1A1]'
                             }`}
                           >
-                            {res?.pair1Score ?? '—'}
+                            {res?.pair1Score ?? (fixture.score === 'Score TBD' ? 'TBD' : '—')}
                           </span>
                         </div>
                         <div className="flex items-center justify-between gap-4">
@@ -1789,26 +1809,28 @@ export function FixturesResultsPage() {
                               winnerId === fixture.pair2Id ? 'text-[#F5D77A]' : 'text-[#A1A1A1]'
                             }`}
                           >
-                            {res?.pair2Score ?? '—'}
+                            {res?.pair2Score ?? (fixture.score === 'Score TBD' ? 'TBD' : '—')}
                           </span>
                         </div>
                       </div>
 
                       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/8 pt-3 text-xs">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                          {winnerPair && (
+                          {(winnerPair || fixture.winner) && (
                             <span className="inline-flex items-center gap-1.5 text-emerald-300 font-medium">
                               <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                              <span>Winner: {winnerPair.displayName}</span>
+                              <span>Winner: {winnerPair?.displayName ?? fixture.winner}</span>
                             </span>
                           )}
-                          {winnerPair && (
+                          {(winnerPair || fixture.winner) && (
                             <span className="font-mono-data text-[#A1A1A1] tabular-nums">
                               {fixture.status === 'Walkover'
                                 ? 'Walkover'
                                 : fixture.status === 'Withdrawn'
                                   ? 'Withdrawn'
-                                  : `Won by ${margin} pts`}
+                                  : res
+                                    ? `Won by ${margin} pts`
+                                    : fixture.score || 'Score TBD'}
                             </span>
                           )}
                         </div>
